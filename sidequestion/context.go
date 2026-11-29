@@ -92,20 +92,54 @@ func (b *contextBuilder) summarize(ctx context.Context, prior, text string) (str
 		}
 		overhead := EstimateInputTokens(llm.CompletionRequest{System: []string{summaryInstruction}, Messages: []llm.Message{llm.UserText("[Prior summary]\n" + prior + "\n[New material fragment]\n")}})
 		chunkBytes := min(32000, b.window-2048-overhead-512) * 3
+		// The *3 assumes the estimator prices material at ~3 chars/token. The
+		// content-aware estimator (Norma v0.4.12-fork.1) prices classes very
+		// differently — prose ~4, dense base64 ~1.4 — so measure the actual
+		// density on a sample and size the chunk to the remaining budget.
+		// Without this, a dense snapshot takes chunks the budget check always
+		// rejects and the request dies with zero summarizer calls.
+		if chunkBytes >= 1024 {
+			sampleN := min(len(text), 8192)
+			for sampleN > 0 && sampleN < len(text) && !utf8.RuneStart(text[sampleN]) {
+				sampleN--
+			}
+			if sampleN > 0 {
+				sampleTok := EstimateInputTokens(llm.CompletionRequest{Messages: []llm.Message{llm.UserText(text[:sampleN])}})
+				if sampleTok > 0 {
+					budget := min(32000, b.window-2048-overhead-512) - 512
+					sized := int(float64(sampleN) / float64(sampleTok) * float64(budget))
+					if sized < chunkBytes {
+						chunkBytes = sized
+					}
+				}
+			}
+		}
 		if chunkBytes < 1024 {
 			return "", ErrContextBudget
 		}
-		n := min(len(text), chunkBytes)
-		for n < len(text) && !utf8.RuneStart(text[n]) {
-			n--
-		}
-		part := text[:n]
-		req := llm.CompletionRequest{
-			System: []string{summaryInstruction}, Thinking: "disabled", MaxTokens: 2048,
-			Messages: []llm.Message{llm.UserText("[Prior summary]\n" + prior + "\n[New material fragment]\n" + part)},
-		}
-		if EstimateInputTokens(req)+req.MaxTokens+512 > b.window {
-			return "", ErrContextBudget
+		var part string
+		var req llm.CompletionRequest
+		var n int
+		for {
+			n = min(len(text), chunkBytes)
+			for n < len(text) && !utf8.RuneStart(text[n]) {
+				n--
+			}
+			part = text[:n]
+			req = llm.CompletionRequest{
+				System: []string{summaryInstruction}, Thinking: "disabled", MaxTokens: 2048,
+				Messages: []llm.Message{llm.UserText("[Prior summary]\n" + prior + "\n[New material fragment]\n" + part)},
+			}
+			if EstimateInputTokens(req)+req.MaxTokens+512 <= b.window {
+				break
+			}
+			// The sample can undershoot (mixed density, prior growth). Halve
+			// and re-measure rather than failing the whole request; the calls
+			// cap above still bounds the total work.
+			if chunkBytes <= 1024 {
+				return "", ErrContextBudget
+			}
+			chunkBytes /= 2
 		}
 		b.calls++
 		msg, stop, usage, err := b.service.Provider.Complete(ctx, req)

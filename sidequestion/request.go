@@ -41,7 +41,12 @@ var ErrContextBudget = errors.New("side question context still exceeds the model
 // safety factor. Include system/schema and framing costs too; JSON characters
 // are not tokens (and marshaling HTML can add many non-semantic escapes).
 func EstimateInputTokens(req llm.CompletionRequest) int {
-	tokens := compaction.EstimateTokens(req.Messages)*4/3 + 32 + len(req.Messages)*8
+	// compaction.EstimateTokens is already content-aware and conservative per
+	// class (dense runs priced denser than prose) since Norma v0.4.12-fork.1;
+	// the old flat chars/4 heuristic needed the extra 4/3 to mirror Norma's
+	// internal count() scaling, but applying it now double-counts conservatism
+	// and inflates every budget check by ~33%.
+	tokens := compaction.EstimateTokens(req.Messages) + 32 + len(req.Messages)*8
 	for _, text := range req.System {
 		tokens += (len(text)+2)/3 + 8
 	}
