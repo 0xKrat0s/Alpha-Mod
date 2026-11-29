@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+# Norma is vendored via a fork (see go.mod replace). sum.golang.org has not yet
+# indexed github.com/0xKrat0s/Norma, so lookups 404; go.sum still verifies the
+# exact content. Remove this once the sumdb learns the module.
+env:
+  GONOSUMDB: github.com/0xKrat0s/*
+
 jobs:
   go:
     runs-on: ubuntu-latest
