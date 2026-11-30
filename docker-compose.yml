@@ -64,6 +64,8 @@ services:
       ARTEX_UPDATE_CHECK: ${ARTEX_UPDATE_CHECK:-}
       # Noise profile for target requests: off (default) | quiet | balanced | aggressive.
       ARTEX_TOOL_RAG: ${ARTEX_TOOL_RAG:-1}
+      # Expose the MCP server endpoint (POST /mcp) for external agents. Off by default.
+      ARTEX_MCP_SERVER: ${ARTEX_MCP_SERVER:-0}
       ARTEX_NOISE_PROFILE: ${ARTEX_NOISE_PROFILE:-}
       ARTEX_TARGET_USER_AGENT: ${ARTEX_TARGET_USER_AGENT:-}
       # Hierarchical run budgets: unset or 0 = unlimited (no change). See README.
