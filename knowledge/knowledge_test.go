@@ -17,10 +17,10 @@ func load(t *testing.T) *Pack {
 func TestLoadSources(t *testing.T) {
 	p := load(t)
 	names := p.SourceNames()
-	if len(names) != 3 {
-		t.Fatalf("sources = %v, want attack, cwe, wstg", names)
+	if len(names) != 6 {
+		t.Fatalf("sources = %v, want attack, cwe, h1, kev, pat, wstg", names)
 	}
-	want := map[string]int{"attack": 600, "wstg": 100, "cwe": 900}
+	want := map[string]int{"attack": 600, "wstg": 100, "cwe": 900, "pat": 30, "h1": 100, "kev": 100}
 	for _, name := range names {
 		info, ok := p.SourceInfo(name)
 		if !ok {
@@ -89,6 +89,44 @@ func TestSearchExactIDWins(t *testing.T) {
 	}
 	if total != 1 || len(matches) != 1 || matches[0].ID != "CWE-79" {
 		t.Fatalf("matches=%v total=%d, want one CWE-79", matches, total)
+	}
+}
+
+func TestBountyIntelSources(t *testing.T) {
+	p := load(t)
+	// pat: exact technique dir lookup, keyed by weakness class
+	e, ok := p.Lookup("pat", "PAT-SQL-INJECTION")
+	if !ok {
+		t.Fatal("PAT-SQL-INJECTION not found")
+	}
+	if e.Name != "SQL Injection" || e.URL == "" || e.Description == "" {
+		t.Errorf("PAT-SQL-INJECTION = %+v, want SQL Injection with description and url", e)
+	}
+	// h1: disclosed-report precedents are searchable by weakness class
+	matches, total, err := p.Search("h1", "idor", 5)
+	if err != nil {
+		t.Fatalf("Search h1: %v", err)
+	}
+	if total == 0 || len(matches) == 0 {
+		t.Fatal("no h1 matches for idor")
+	}
+	for _, m := range matches {
+		if !strings.HasPrefix(m.ID, "H1-") {
+			t.Errorf("h1 id %q does not use the H1-<report number> form", m.ID)
+		}
+	}
+	// kev: known-exploited CVEs are searchable and carry CWE categories
+	matches, total, err = p.Search("kev", "injection", 5)
+	if err != nil {
+		t.Fatalf("Search kev: %v", err)
+	}
+	if total == 0 || len(matches) == 0 {
+		t.Fatal("no kev matches for injection")
+	}
+	for _, m := range matches {
+		if !strings.HasPrefix(m.ID, "CVE-") {
+			t.Errorf("kev id %q does not use the CVE id form", m.ID)
+		}
 	}
 }
 

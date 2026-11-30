@@ -13,7 +13,7 @@ import (
 	"sync"
 )
 
-//go:embed data/attack.json data/wstg.json data/cwe.json
+//go:embed data/attack.json data/wstg.json data/cwe.json data/pat.json data/h1.json data/kev.json
 var dataFS embed.FS
 
 // Entry is one taxonomy record. Descriptions are capped by the build script;
@@ -66,11 +66,17 @@ func Default() (*Pack, error) {
 	return defaultPack, defaultErr
 }
 
+// sourceFiles are the embedded pack files, in manifest order. Sources added by
+// the Alpha-Mod bounty-intel ingest: pat (PayloadsAllTheThings technique
+// playbooks), h1 (disclosed HackerOne report precedents), kev (CISA KEV
+// known-exploited CVEs with EPSS scores).
+var sourceFiles = []string{"attack", "cwe", "h1", "kev", "pat", "wstg"}
+
 // Load parses the embedded sources. It is exported for tests and for callers
 // that want to fail before the first lookup.
 func Load() (*Pack, error) {
 	p := &Pack{sources: map[string]*source{}}
-	for _, name := range []string{"attack", "wstg", "cwe"} {
+	for _, name := range sourceFiles {
 		raw, err := dataFS.ReadFile("data/" + name + ".json")
 		if err != nil {
 			return nil, fmt.Errorf("knowledge: read %s: %w", name, err)
