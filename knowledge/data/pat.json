@@ -1,0 +1,641 @@
+{
+  "source": "pat",
+  "title": "PayloadsAllTheThings technique playbooks",
+  "license": "MIT",
+  "license_url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/master/LICENSE",
+  "source_url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+  "retrieved_at": "2026-11-30",
+  "sha256": "903eed32a4bcdb13bbfa6a9add0d183a8603a34352f02f27a2e5e5deb0eb1ced",
+  "entries": [
+    {
+      "id": "PAT-API-KEY-LEAKS",
+      "name": "API Key Leaks",
+      "category": [
+        "technique"
+      ],
+      "description": "API Key and Token Leaks API keys and tokens are forms of authentication commonly used to manage permissions and access to both public and private services. Leaking these sensitive pieces of data can lead to unauthorized access, compromised security, and potential data breaches. Summary - Tools - Methodology - Common Causes of Leaks - Validate The API Key - Reducing The Attack Surface - References…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/API%20Key%20Leaks"
+    },
+    {
+      "id": "PAT-ACCOUNT-TAKEOVER",
+      "name": "Account Takeover",
+      "category": [
+        "technique"
+      ],
+      "description": "Account Takeover Account Takeover (ATO) is a significant threat in the cybersecurity landscape, involving unauthorized access to users' accounts through various attack vectors. Summary Password Reset Feature Password Reset Token Leak via Referrer Account Takeover Through Password Reset Poisoning Password Reset via Email Parameter IDOR on API Parameters Weak Password Reset Token Leaking Password R…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Account%20Takeover"
+    },
+    {
+      "id": "PAT-BRUTE-FORCE-RATE-LIMIT",
+      "name": "Brute Force Rate Limit",
+      "category": [
+        "technique"
+      ],
+      "description": "Brute Force & Rate Limit Summary Tools Bruteforce Burp Suite Intruder FFUF Rate Limit TLS Stack - JA3 Network IPv4 Network IPv6 References Tools ZephrFish/OmniProx - IP Rotation from different providers - Like FireProx but for GCP, Azure, Alibaba and CloudFlare. ddd/gpb - Bruteforcing the phone number of any Google user while rotating IPv6 addresses. ffuf/ffuf - Fast web fuzzer written in Go. Por…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Brute%20Force%20Rate%20Limit"
+    },
+    {
+      "id": "PAT-BUSINESS-LOGIC-ERRORS",
+      "name": "Business Logic Errors",
+      "category": [
+        "technique"
+      ],
+      "description": "Business Logic Errors Business logic errors, also known as business logic flaws, are a type of application vulnerability that stems from the application's business logic, which is the part of the program that deals with real-world business rules and processes. These rules could include things like pricing models, transaction limits, or the sequences of operations that need to be followed in a mul…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Business%20Logic%20Errors"
+    },
+    {
+      "id": "PAT-CORS-MISCONFIGURATION",
+      "name": "CORS Misconfiguration",
+      "category": [
+        "technique"
+      ],
+      "description": "CORS Misconfiguration A site-wide CORS misconfiguration was in place for an API domain. This allowed an attacker to make cross origin requests on behalf of the user as the application did not whitelist the Origin header and had Access-Control-Allow-Credentials: true meaning we could make requests from our attacker's site using the victim's credentials. Summary Tools Requirements Methodology Origi…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/CORS%20Misconfiguration"
+    },
+    {
+      "id": "PAT-CRLF-INJECTION",
+      "name": "CRLF Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Carriage Return Line Feed CRLF Injection is a web security vulnerability that arises when an attacker injects unexpected Carriage Return (CR) (\\r) and Line Feed (LF) (\\n) characters into an application. These characters are used to signify the end of a line and the start of a new one in network protocols like HTTP, SMTP, and others. In the HTTP protocol, the CR-LF sequence is always used to termi…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/CRLF%20Injection"
+    },
+    {
+      "id": "PAT-CSS-INJECTION",
+      "name": "CSS Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "CSS Injection CSS Injection is a vulnerability that occurs when an application allows untrusted CSS to be injected into a web page. This can be exploited to exfiltrate sensitive data, such as CSRF tokens or other secrets, by manipulating the page layout or triggering network requests based on element attributes. Summary Tools Methodology CSS Selectors CSS Import at-rule CSS Conditionals CSS Font-…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/CSS%20Injection"
+    },
+    {
+      "id": "PAT-CSV-INJECTION",
+      "name": "CSV Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "CSV Injection Many web applications allow the user to download content such as templates for invoices or user settings to a CSV file. Many users choose to open the CSV file in either Excel, Libre Office or Open Office. When a web application does not properly validate the contents of the CSV file, it could lead to contents of a cell or many cells being executed. Summary Methodology Google Sheets…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/CSV%20Injection"
+    },
+    {
+      "id": "PAT-CVE-EXPLOITS",
+      "name": "CVE Exploits",
+      "category": [
+        "technique"
+      ],
+      "description": "Common Vulnerabilities and Exposures A CVE (Common Vulnerabilities and Exposures) is a unique identifier assigned to a publicly known cybersecurity vulnerability. CVEs help standardize the naming and tracking of vulnerabilities, making it easier for organizations, security professionals, and software vendors to share information and manage risks associated with these vulnerabilities. Each CVE ent…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/CVE%20Exploits"
+    },
+    {
+      "id": "PAT-CLICKJACKING",
+      "name": "Clickjacking",
+      "category": [
+        "technique"
+      ],
+      "description": "Clickjacking Clickjacking is a type of web security vulnerability where a malicious website tricks a user into clicking on something different from what the user perceives, potentially causing the user to perform unintended actions without their knowledge or consent. Users are tricked into performing all sorts of unintended actions as such as typing in the password, clicking on ‘Delete my account…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Clickjacking"
+    },
+    {
+      "id": "PAT-CLIENT-SIDE-PATH-TRAVERSAL",
+      "name": "Client Side Path Traversal",
+      "category": [
+        "technique"
+      ],
+      "description": "Client Side Path Traversal Client-Side Path Traversal (CSPT), sometimes also referred to as \"On-site Request Forgery,\" is a vulnerability that can be exploited as a tool for CSRF or XSS attacks. It takes advantage of the client side's ability to make requests using fetch to a URL, where multiple \"../\" characters can be injected. After normalization, these characters redirect the request to a diff…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Client%20Side%20Path%20Traversal"
+    },
+    {
+      "id": "PAT-COMMAND-INJECTION",
+      "name": "Command Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Command Injection Command injection is a security vulnerability that allows an attacker to execute arbitrary commands inside a vulnerable application. Summary Tools Methodology Basic Commands Chaining Commands Argument Injection Inside A Command Filter Bypasses Bypass Without Space Bypass With A Line Return Bypass With Backslash Newline Bypass With Tilde Expansion Bypass With Brace Expansion Bypa…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Command%20Injection"
+    },
+    {
+      "id": "PAT-CROSS-SITE-REQUEST-FORGERY",
+      "name": "Cross-Site Request Forgery",
+      "category": [
+        "technique"
+      ],
+      "description": "Cross-Site Request Forgery Cross-Site Request Forgery (CSRF/XSRF) is an attack that forces an end user to execute unwanted actions on a web application in which they're currently authenticated. CSRF attacks specifically target state-changing requests, not theft of data, since the attacker has no way to see the response to the forged request. - OWASP Summary Tools Methodology HTML GET - Requiring…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Cross-Site%20Request%20Forgery"
+    },
+    {
+      "id": "PAT-DNS-REBINDING",
+      "name": "DNS Rebinding",
+      "category": [
+        "technique"
+      ],
+      "description": "DNS Rebinding DNS rebinding changes the IP address of an attacker controlled machine name to the IP address of a target application, bypassing the same-origin policy and thus allowing the browser to make arbitrary requests to the target application and read their responses. Summary Tools Methodology Protection Bypasses 0.0.0.0 CNAME localhost References Tools nccgroup/singularity - A DNS rebindin…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/DNS%20Rebinding"
+    },
+    {
+      "id": "PAT-DOM-CLOBBERING",
+      "name": "DOM Clobbering",
+      "category": [
+        "technique"
+      ],
+      "description": "DOM Clobbering DOM Clobbering is a technique where global variables can be overwritten or \"clobbered\" by naming HTML elements with certain IDs or names. This can cause unexpected behavior in scripts and potentially lead to security vulnerabilities. Summary - Tools - Methodology - Labs - References Tools - SoheilKhodayari/DOMClobbering - Comprehensive List of DOM Clobbering Payloads for Mobile and…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/DOM%20Clobbering"
+    },
+    {
+      "id": "PAT-DENIAL-OF-SERVICE",
+      "name": "Denial of Service",
+      "category": [
+        "technique"
+      ],
+      "description": "Denial of Service A Denial of Service (DoS) attack aims to make a service unavailable by overwhelming it with a flood of illegitimate requests or exploiting vulnerabilities in the target's software to crash or degrade performance. In a Distributed Denial of Service (DDoS), attackers use multiple sources (often compromised machines) to perform the attack simultaneously. Summary Methodology Locking…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Denial%20of%20Service"
+    },
+    {
+      "id": "PAT-DEPENDENCY-CONFUSION",
+      "name": "Dependency Confusion",
+      "category": [
+        "technique"
+      ],
+      "description": "Dependency Confusion A dependency confusion attack or supply chain substitution attack occurs when a software installer script is tricked into pulling a malicious code file from a public repository instead of the intended file of the same name from an internal repository. Summary Tools Methodology NPM Example References Tools visma-prodsec/confused - Tool to check for dependency confusion vulnera…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Dependency%20Confusion"
+    },
+    {
+      "id": "PAT-DIRECTORY-TRAVERSAL",
+      "name": "Directory Traversal",
+      "category": [
+        "technique"
+      ],
+      "description": "Directory Traversal Path Traversal, also known as Directory Traversal, is a type of security vulnerability that occurs when an attacker manipulates variables that reference files with “dot-dot-slash (../)” sequences or similar constructs. This can allow the attacker to access arbitrary files and directories stored on the file system. Summary Tools Methodology URL Encoding Double URL Encoding Unic…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Directory%20Traversal"
+    },
+    {
+      "id": "PAT-ENCODING-TRANSFORMATIONS",
+      "name": "Encoding Transformations",
+      "category": [
+        "technique"
+      ],
+      "description": "Encoding and Transformations Encoding and Transformations are techniques that change how data is represented or transferred without altering its core meaning. Common examples include URL encoding, Base64, HTML entity encoding, and Unicode transformations. Attackers use these methods as gadgets to bypass input filters, evade web application firewalls, or break out of sanitization routines. Summary…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Encoding%20Transformations"
+    },
+    {
+      "id": "PAT-EXTERNAL-VARIABLE-MODIFICATION",
+      "name": "External Variable Modification",
+      "category": [
+        "technique"
+      ],
+      "description": "External Variable Modification External Variable Modification Vulnerability occurs when a web application improperly handles user input, allowing attackers to overwrite internal variables. In PHP, functions like extract($_GET), extract($_POST), or import_request_variables() can be abused if they import user-controlled data into the global scope without proper validation. This can lead to security…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/External%20Variable%20Modification"
+    },
+    {
+      "id": "PAT-FILE-INCLUSION",
+      "name": "File Inclusion",
+      "category": [
+        "technique"
+      ],
+      "description": "File Inclusion A File Inclusion Vulnerability refers to a type of security vulnerability in web applications, particularly prevalent in applications developed in PHP, where an attacker can include a file, usually exploiting a lack of proper input/output sanitization. This vulnerability can lead to a range of malicious activities, including code execution, data theft, and website defacement. Summa…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/File%20Inclusion"
+    },
+    {
+      "id": "PAT-GOOGLE-WEB-TOOLKIT",
+      "name": "Google Web Toolkit",
+      "category": [
+        "technique"
+      ],
+      "description": "Google Web Toolkit Google Web Toolkit (GWT), also known as GWT Web Toolkit, is an open-source set of tools that allows web developers to create and maintain JavaScript front-end applications using Java. It was originally developed by Google and had its initial release on May 16, 2006. Summary Tools Methodology References Tools FSecureLABS/GWTMap - GWTMap is a tool to help map the attack surface o…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Google%20Web%20Toolkit"
+    },
+    {
+      "id": "PAT-GRAPHQL-INJECTION",
+      "name": "GraphQL Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "GraphQL Injection GraphQL is a query language for APIs and a runtime for fulfilling those queries with existing data. A GraphQL service is created by defining types and fields on those types, then providing functions for each field on each type Summary - Tools - Enumeration - Common GraphQL Endpoints - Identify An Injection Point - Enumerate Database Schema via Introspection - Enumerate Database…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/GraphQL%20Injection"
+    },
+    {
+      "id": "PAT-HTTP-PARAMETER-POLLUTION",
+      "name": "HTTP Parameter Pollution",
+      "category": [
+        "technique"
+      ],
+      "description": "HTTP Parameter Pollution HTTP Parameter Pollution (HPP) is a Web attack evasion technique that allows an attacker to craft a HTTP request in order to manipulate web logics or retrieve hidden information. This evasion technique is based on splitting an attack vector between multiple instances of a parameter with the same name (?param1=value&param1=value). As there is no formal way of parsing HTTP…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/HTTP%20Parameter%20Pollution"
+    },
+    {
+      "id": "PAT-HEADLESS-BROWSER",
+      "name": "Headless Browser",
+      "category": [
+        "technique"
+      ],
+      "description": "Headless Browser A headless browser is a web browser without a graphical user interface. It works just like a regular browser, such as Chrome or Firefox, by interpreting HTML, CSS, and JavaScript, but it does so in the background, without displaying any visuals. Headless browsers are primarily used for automated tasks, such as web scraping, testing, and running scripts. They are particularly usef…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Headless%20Browser"
+    },
+    {
+      "id": "PAT-HIDDEN-PARAMETERS",
+      "name": "Hidden Parameters",
+      "category": [
+        "technique"
+      ],
+      "description": "HTTP Hidden Parameters Web applications often have hidden or undocumented parameters that are not exposed in the user interface. Fuzzing can help discover these parameters, which might be vulnerable to various attacks. Summary Tools Methodology Bruteforce Parameters Old Parameters References Tools PortSwigger/param-miner - Burp extension to identify hidden, unlinked parameters. s0md3v/Arjun - HTT…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Hidden%20Parameters"
+    },
+    {
+      "id": "PAT-INSECURE-DESERIALIZATION",
+      "name": "Insecure Deserialization",
+      "category": [
+        "technique"
+      ],
+      "description": "Insecure Deserialization Serialization is the process of turning some object into a data format that can be restored later. People often serialize objects in order to save them to storage, or to send as part of communications. Deserialization is the reverse of that process -- taking data structured from some format, and rebuilding it into an object - OWASP Summary Deserialization Identifier POP G…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Insecure%20Deserialization"
+    },
+    {
+      "id": "PAT-INSECURE-DIRECT-OBJECT-REFERENCES",
+      "name": "Insecure Direct Object References",
+      "category": [
+        "technique"
+      ],
+      "description": "Insecure Direct Object References Insecure Direct Object References (IDOR) is a security vulnerability that occurs when an application allows users to directly access or modify objects (such as files, database records, or URLs) based on user-supplied input, without sufficient access controls. This means that if a user changes a parameter value (like an ID) in a URL or API request, they might be a…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Insecure%20Direct%20Object%20References"
+    },
+    {
+      "id": "PAT-INSECURE-MANAGEMENT-INTERFACE",
+      "name": "Insecure Management Interface",
+      "category": [
+        "technique"
+      ],
+      "description": "Insecure Management Interface Insecure Management Interface refers to vulnerabilities in administrative interfaces used for managing servers, applications, databases, or network devices. These interfaces often control sensitive settings and can have powerful access to system configurations, making them prime targets for attackers. Insecure Management Interfaces may lack proper security measures,…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Insecure%20Management%20Interface"
+    },
+    {
+      "id": "PAT-INSECURE-RANDOMNESS",
+      "name": "Insecure Randomness",
+      "category": [
+        "technique"
+      ],
+      "description": "Insecure Randomness Insecure randomness refers to the weaknesses associated with random number generation in computing, particularly when such randomness is used for security-critical purposes. Vulnerabilities in random number generators (RNGs) can lead to predictable outputs that can be exploited by attackers, resulting in potential data breaches or unauthorized access. Summary Methodology Time-…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Insecure%20Randomness"
+    },
+    {
+      "id": "PAT-INSECURE-SOURCE-CODE-MANAGEMENT",
+      "name": "Insecure Source Code Management",
+      "category": [
+        "technique"
+      ],
+      "description": "Insecure Source Code Management Insecure Source Code Management (SCM) can lead to several critical vulnerabilities in web applications and services. Developers often rely on SCM systems like Git and Subversion (SVN) to manage their source code versions. However, poor security practices, such as leaving .git and .svn folders in production environments exposed to the internet, can pose significant…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Insecure%20Source%20Code%20Management"
+    },
+    {
+      "id": "PAT-JSON-WEB-TOKEN",
+      "name": "JSON Web Token",
+      "category": [
+        "technique"
+      ],
+      "description": "JWT - JSON Web Token JSON Web Token (JWT) is an open standard (RFC 7519) that defines a compact and self-contained way for securely transmitting information between parties as a JSON object. This information can be verified and trusted because it is digitally signed. Summary - Tools - JWT Format - Header - Payload - JWT Signature - JWT Signature - Null Signature Attack (CVE-2020-28042) - JWT Sign…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/JSON%20Web%20Token"
+    },
+    {
+      "id": "PAT-JAVA-RMI",
+      "name": "Java RMI",
+      "category": [
+        "technique"
+      ],
+      "description": "Java RMI Java RMI (Remote Method Invocation) is a Java API that allows an object running in one JVM (Java Virtual Machine) to invoke methods on an object running in another JVM, even if they're on different physical machines. RMI provides a mechanism for Java-based distributed computing. Summary Tools Detection Methodology RCE using beanshooter RCE using sjet/mjet RCE using Metasploit References…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Java%20RMI"
+    },
+    {
+      "id": "PAT-LDAP-INJECTION",
+      "name": "LDAP Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "LDAP Injection LDAP Injection is an attack used to exploit web based applications that construct LDAP statements based on user input. When an application fails to properly sanitize user input, it's possible to modify LDAP statements using a local proxy. Summary Methodology Authentication Bypass Blind Exploitation Defaults Attributes Exploiting userPassword Attribute Scripts Discover Valid LDAP Fi…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/LDAP%20Injection"
+    },
+    {
+      "id": "PAT-LATEX-INJECTION",
+      "name": "LaTeX Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "LaTeX Injection LaTeX Injection is a type of injection attack where malicious content is injected into LaTeX documents. LaTeX is widely used for document preparation and typesetting, particularly in academia, for producing high-quality scientific and mathematical documents. Due to its powerful scripting capabilities, LaTeX can be exploited by attackers to execute arbitrary commands if proper safe…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/LaTeX%20Injection"
+    },
+    {
+      "id": "PAT-MASS-ASSIGNMENT",
+      "name": "Mass Assignment",
+      "category": [
+        "technique"
+      ],
+      "description": "Mass Assignment A mass assignment attack is a security vulnerability that occurs when a web application automatically assigns user-supplied input values to properties or variables of a program object. This can become an issue if a user is able to modify attributes they should not have access to, like a user's permissions or an admin flag. Summary Methodology Labs References Methodology Mass assig…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Mass%20Assignment"
+    },
+    {
+      "id": "PAT-NOSQL-INJECTION",
+      "name": "NoSQL Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "NoSQL Injection NoSQL databases provide looser consistency restrictions than traditional SQL databases. By requiring fewer relational constraints and consistency checks, NoSQL databases often offer performance and scaling benefits. Yet these databases are still potentially vulnerable to injection attacks, even if they aren't using the traditional SQL syntax. Summary Tools Methodology Operator Inj…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/NoSQL%20Injection"
+    },
+    {
+      "id": "PAT-OAUTH-MISCONFIGURATION",
+      "name": "OAuth Misconfiguration",
+      "category": [
+        "technique"
+      ],
+      "description": "OAuth Misconfiguration OAuth is a widely-used authorization framework that allows third-party applications to access user data without exposing user credentials. However, improper configuration and implementation of OAuth can lead to severe security vulnerabilities. This document explores common OAuth misconfigurations, potential attack vectors, and best practices for mitigating these risks. Summ…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/OAuth%20Misconfiguration"
+    },
+    {
+      "id": "PAT-ORM-LEAK",
+      "name": "ORM Leak",
+      "category": [
+        "technique"
+      ],
+      "description": "ORM Leak An ORM leak vulnerability occurs when sensitive information, such as database structure or user data, is unintentionally exposed due to improper handling of ORM queries. This can happen if the application returns raw error messages, debug information, or allows attackers to manipulate queries in ways that reveal underlying data. Summary Django (Python) Query filter Relational Filtering O…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/ORM%20Leak"
+    },
+    {
+      "id": "PAT-OPEN-REDIRECT",
+      "name": "Open Redirect",
+      "category": [
+        "technique"
+      ],
+      "description": "Open URL Redirect Un-validated redirects and forwards are possible when a web application accepts untrusted input that could cause the web application to redirect the request to a URL contained within untrusted input. By modifying untrusted URL input to a malicious site, an attacker may successfully launch a phishing scam and steal user credentials. Because the server name in the modified link is…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Open%20Redirect"
+    },
+    {
+      "id": "PAT-PROMPT-INJECTION",
+      "name": "Prompt Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Prompt Injection A technique where specific prompts or cues are inserted into the input data to guide the output of a machine learning model, specifically in the field of natural language processing (NLP). Summary Tools Applications Story Generation Potential Misuse System Prompt Direct Prompt Injection Indirect Prompt Injection Special Token Injection References Tools Simple list of tools that c…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Prompt%20Injection"
+    },
+    {
+      "id": "PAT-PROTOTYPE-POLLUTION",
+      "name": "Prototype Pollution",
+      "category": [
+        "technique"
+      ],
+      "description": "Prototype Pollution Prototype pollution is a type of vulnerability that occurs in JavaScript when properties of Object.prototype are modified. This is particularly risky because JavaScript objects are dynamic and we can add properties to them at any time. Also, almost all objects in JavaScript inherit from Object.prototype, making it a potential attack vector. Summary Tools Methodology Examples M…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Prototype%20Pollution"
+    },
+    {
+      "id": "PAT-RACE-CONDITION",
+      "name": "Race Condition",
+      "category": [
+        "technique"
+      ],
+      "description": "Race Condition Race conditions may occur when a process is critically or unexpectedly dependent on the sequence or timings of other events. In a web application environment, where multiple requests can be processed at a given time, developers may leave concurrency to be handled by the framework, server, or programming language. Summary - Tools - Methodology - Limit-overrun - Rate-limit Bypass - T…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Race%20Condition"
+    },
+    {
+      "id": "PAT-REGULAR-EXPRESSION",
+      "name": "Regular Expression",
+      "category": [
+        "technique"
+      ],
+      "description": "Regular Expression Regular Expression Denial of Service (ReDoS) is a type of attack that exploits the fact that certain regular expressions can take an extremely long time to process, causing applications or services to become unresponsive or crash. Summary Tools Methodology Evil Regex Backtrack Limit References Tools tjenkinson/redos-detector - A CLI and library which tests with certainty if a r…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Regular%20Expression"
+    },
+    {
+      "id": "PAT-REQUEST-SMUGGLING",
+      "name": "Request Smuggling",
+      "category": [
+        "technique"
+      ],
+      "description": "Request Smuggling HTTP Request smuggling occurs when multiple \"things\" process a request, but differ on how they determine where the request starts/ends. This disagreement can be used to interfere with another user's request/response or to bypass security controls. It normally occurs due to prioritising different HTTP headers (Content-Length vs Transfer-Encoding), differences in handling malforme…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Request%20Smuggling"
+    },
+    {
+      "id": "PAT-REVERSE-PROXY-MISCONFIGURATIONS",
+      "name": "Reverse Proxy Misconfigurations",
+      "category": [
+        "technique"
+      ],
+      "description": "Reverse Proxy Misconfigurations A reverse proxy is a server that sits between clients and backend servers, forwarding client requests to the appropriate server while hiding the backend infrastructure and often providing load balancing or caching. Misconfigurations in a reverse proxy, such as improper access controls, lack of input sanitization in proxy_pass directives, or trusting client-provided…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Reverse%20Proxy%20Misconfigurations"
+    },
+    {
+      "id": "PAT-SAML-INJECTION",
+      "name": "SAML Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "SAML Injection SAML (Security Assertion Markup Language) is an open standard for exchanging authentication and authorization data between parties, in particular, between an identity provider and a service provider. While SAML is widely used to facilitate single sign-on (SSO) and other federated authentication scenarios, improper implementation or misconfiguration can expose systems to various vul…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/SAML%20Injection"
+    },
+    {
+      "id": "PAT-SQL-INJECTION",
+      "name": "SQL Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "SQL Injection SQL Injection (SQLi) is a type of security vulnerability that allows an attacker to interfere with the queries that an application makes to its database. SQL Injection is one of the most common and severe types of web application vulnerabilities, enabling attackers to execute arbitrary SQL code on the database. This can lead to unauthorized data access, data manipulation, and, in so…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/SQL%20Injection"
+    },
+    {
+      "id": "PAT-SERVER-SIDE-INCLUDE-INJECTION",
+      "name": "Server Side Include Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Server Side Include Injection Server Side Includes (SSI) are directives that are placed in HTML pages and evaluated on the server while the pages are being served. They let you add dynamically generated content to an existing HTML page, without having to serve the entire page via a CGI program, or other dynamic technology. Summary Tools Methodology Edge Side Inclusion References Tools vladko312/S…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Include%20Injection"
+    },
+    {
+      "id": "PAT-SERVER-SIDE-REQUEST-FORGERY",
+      "name": "Server Side Request Forgery",
+      "category": [
+        "technique"
+      ],
+      "description": "Server-Side Request Forgery Server Side Request Forgery or SSRF is a vulnerability in which an attacker forces a server to perform requests on their behalf. Summary Tools Methodology Bypassing Filters Default Targets Bypass Localhost with IPv6 Notation Bypass Localhost with a Domain Redirect Bypass Localhost with CIDR Bypass Using Rare Address Bypass Using an Encoded IP Address Bypass Using Diffe…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Request%20Forgery"
+    },
+    {
+      "id": "PAT-SERVER-SIDE-TEMPLATE-INJECTION",
+      "name": "Server Side Template Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Server Side Template Injection Template injection allows an attacker to include template code into an existing (or not) template. A template engine makes designing HTML pages easier by using static template files which at runtime replaces variables/placeholders with actual values in the HTML pages. Summary - Tools - Methodology - Detection and Exploitation Techniques - Rendered - Error-Based - Bo…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Server%20Side%20Template%20Injection"
+    },
+    {
+      "id": "PAT-TABNABBING",
+      "name": "Tabnabbing",
+      "category": [
+        "technique"
+      ],
+      "description": "Tabnabbing Reverse tabnabbing is an attack where a page linked from the target page is able to rewrite that page, for example to replace it with a phishing site. As the user was originally on the correct page they are less likely to notice that it has been changed to a phishing site, especially if the site looks the same as the target. If the user authenticates to this new page then their credent…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Tabnabbing"
+    },
+    {
+      "id": "PAT-TYPE-JUGGLING",
+      "name": "Type Juggling",
+      "category": [
+        "technique"
+      ],
+      "description": "Type Juggling PHP is a loosely typed language, which means it tries to predict the programmer's intent and automatically converts variables to different types whenever it seems necessary. For example, a string containing only numbers can be treated as an integer or a float. However, this automatic conversion (or type juggling) can lead to unexpected results, especially when comparing variables us…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Type%20Juggling"
+    },
+    {
+      "id": "PAT-UPLOAD-INSECURE-FILES",
+      "name": "Upload Insecure Files",
+      "category": [
+        "technique"
+      ],
+      "description": "Upload Insecure Files Uploaded files may pose a significant risk if not handled correctly. A remote attacker could send a multipart/form-data POST request with a specially-crafted filename or mime type and execute arbitrary code. Summary Tools Methodology Defaults Extensions Upload Tricks Filename Vulnerabilities Picture Compression Picture Metadata Configuration Files CVE - ImageMagick CVE - FFM…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Upload%20Insecure%20Files"
+    },
+    {
+      "id": "PAT-VIRTUAL-HOSTS",
+      "name": "Virtual Hosts",
+      "category": [
+        "technique"
+      ],
+      "description": "Virtual Host A Virtual Host (VHOST) is a mechanism used by web servers (e.g., Apache, Nginx, IIS) to host multiple domains or subdomains on a single IP address. When enumerating a webserver, default requests often target the primary or default VHOST only. Hidden hosts may expose extra functionality or vulnerabilities. Summary Tools Methodology References Tools wdahlenburg/VhostFinder - Identify v…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Virtual%20Hosts"
+    },
+    {
+      "id": "PAT-WEB-CACHE-DECEPTION",
+      "name": "Web Cache Deception",
+      "category": [
+        "technique"
+      ],
+      "description": "Web Cache Deception Web Cache Deception (WCD) is a security vulnerability that occurs when a web server or caching proxy misinterprets a client's request for a web resource and subsequently serves a different resource, which may often be more sensitive or private, after caching it. Summary Tools Methodology Caching Sensitive Data Caching Custom JavaScript CloudFlare Caching Labs References Tools…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Web%20Cache%20Deception"
+    },
+    {
+      "id": "PAT-WEB-SOCKETS",
+      "name": "Web Sockets",
+      "category": [
+        "technique"
+      ],
+      "description": "Web Sockets WebSocket is a communication protocol that provides full-duplex communication channels over a single, long-lived connection. This enables real-time, bi-directional communication between clients (typically web browsers) and servers through a persistent connection. WebSockets are commonly used for web applications that require frequent, low-latency updates, such as live chat application…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Web%20Sockets"
+    },
+    {
+      "id": "PAT-XPATH-INJECTION",
+      "name": "XPATH Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "XPATH Injection XPath Injection is an attack technique used to exploit applications that construct XPath (XML Path Language) queries from user-supplied input to query or navigate XML documents. Summary Tools Methodology Blind Exploitation Out Of Band Exploitation Labs References Tools orf/xcat - Automate XPath injection attacks to retrieve documents feakk/xxxpwn - Advanced XPath Injection Tool aa…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XPATH%20Injection"
+    },
+    {
+      "id": "PAT-XS-LEAK",
+      "name": "XS-Leak",
+      "category": [
+        "technique"
+      ],
+      "description": "XS-Leak Cross-Site Leaks (XS-Leaks) are side-channel vulnerabilities allowing attackers to infer sensitive information from a target origin without reading the response body. They exploit browser behaviors, timing differences, and observable side effects rather than traditional XSS data exfiltration. Summary Tools Methodology Attack Primitives XS-Search Cross-site Oracles Timing Attacks Frame Cou…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XS-Leak"
+    },
+    {
+      "id": "PAT-XSLT-INJECTION",
+      "name": "XSLT Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "XSLT Injection Processing an un-validated XSL stylesheet can allow an attacker to change the structure and contents of the resultant XML, include arbitrary files from the file system, or execute arbitrary code Summary - Tools - Methodology - Determine the Vendor And Version - External Entity - Read Files and SSRF Using Document - Write Files with EXSLT Extension - Remote Code Execution with PHP W…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XSLT%20Injection"
+    },
+    {
+      "id": "PAT-XSS-INJECTION",
+      "name": "XSS Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "Cross Site Scripting Cross-site scripting (XSS) is a type of computer security vulnerability typically found in web applications. XSS enables attackers to inject client-side scripts into web pages viewed by other users. Summary - Methodology - Proof of Concept - Data Grabber - CORS - UI Redressing - Javascript Keylogger - Other Ways - Identify an XSS Endpoint - Tools - XSS in HTML/Applications -…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XSS%20Injection"
+    },
+    {
+      "id": "PAT-XXE-INJECTION",
+      "name": "XXE Injection",
+      "category": [
+        "technique"
+      ],
+      "description": "XML External Entity An XML External Entity attack is a type of attack against an application that parses XML input and allows XML entities. XML entities can be used to tell the XML parser to fetch specific content on the server. Summary - Tools - Detect The Vulnerability - Exploiting XXE to Retrieve Files - Classic XXE - Classic XXE Base64 Encoded - PHP Wrapper Inside XXE - XInclude Attacks - Exp…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/XXE%20Injection"
+    },
+    {
+      "id": "PAT-ZIP-SLIP",
+      "name": "Zip Slip",
+      "category": [
+        "technique"
+      ],
+      "description": "Zip Slip The vulnerability is exploited using a specially crafted archive that holds directory traversal filenames (e.g. ../../shell.php). The Zip Slip vulnerability can affect numerous archive formats, including tar, jar, war, cpio, apk, rar and 7z. The attacker can then overwrite executable files and either invoke them remotely or wait for the system or user to call them, thus achieving remote…",
+      "truncated": true,
+      "url": "https://github.com/swisskyrepo/PayloadsAllTheThings/tree/master/Zip%20Slip"
+    }
+  ]
+}

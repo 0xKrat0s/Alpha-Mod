@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24",
+  "generated_at": "2026-11-30",
   "sources": [
     {
       "source": "attack",
@@ -13,17 +13,6 @@
       "data_file": "data/attack.json"
     },
     {
-      "source": "wstg",
-      "title": "OWASP Web Security Testing Guide",
-      "license": "CC-BY-SA-4.0",
-      "license_url": "https://raw.githubusercontent.com/OWASP/wstg/master/LICENSE",
-      "source_url": "https://raw.githubusercontent.com/OWASP/wstg/master/checklists/checklist.json",
-      "retrieved_at": "2026-11-24",
-      "sha256": "c87aaa4566b6dae46e217b2630eb0c4eed9ff8317d094bc9dd2a22e8c19cb21c",
-      "entries": 133,
-      "data_file": "data/wstg.json"
-    },
-    {
       "source": "cwe",
       "title": "MITRE Common Weakness Enumeration",
       "license": "MITRE CWE Terms of Use",
@@ -33,6 +22,50 @@
       "sha256": "b3b8fc1bb6e2398ce4f1a7b0f5f74949f6cd568a26190d203e1103c3aafa6ff5",
       "entries": 956,
       "data_file": "data/cwe.json"
+    },
+    {
+      "source": "h1",
+      "title": "HackerOne disclosed reports (community dataset)",
+      "license": "public disclosed-report metadata; report text © the original reporters and HackerOne",
+      "license_url": "https://github.com/InsiderPhD/hackerone-reports",
+      "source_url": "https://raw.githubusercontent.com/InsiderPhD/hackerone-reports/master/data.csv",
+      "retrieved_at": "2026-11-30",
+      "sha256": "806f657272376b887de47534355223d20bdcf13e4703fdc6dc79c565387aa947",
+      "entries": 400,
+      "data_file": "data/h1.json"
+    },
+    {
+      "source": "kev",
+      "title": "CISA Known Exploited Vulnerabilities + FIRST EPSS",
+      "license": "U.S. Government work, public domain (KEV); FIRST EPSS open data, attribution required",
+      "license_url": "https://www.first.org/epss/",
+      "source_url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "retrieved_at": "2026-11-30",
+      "sha256": "05be4bfcfd70004c57756f02231e308e4273cd0c0ae513695c91bf45de483b3d",
+      "entries": 400,
+      "data_file": "data/kev.json"
+    },
+    {
+      "source": "pat",
+      "title": "PayloadsAllTheThings technique playbooks",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/master/LICENSE",
+      "source_url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+      "retrieved_at": "2026-11-30",
+      "sha256": "903eed32a4bcdb13bbfa6a9add0d183a8603a34352f02f27a2e5e5deb0eb1ced",
+      "entries": 63,
+      "data_file": "data/pat.json"
+    },
+    {
+      "source": "wstg",
+      "title": "OWASP Web Security Testing Guide",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://raw.githubusercontent.com/OWASP/wstg/master/LICENSE",
+      "source_url": "https://raw.githubusercontent.com/OWASP/wstg/master/checklists/checklist.json",
+      "retrieved_at": "2026-11-24",
+      "sha256": "c87aaa4566b6dae46e217b2630eb0c4eed9ff8317d094bc9dd2a22e8c19cb21c",
+      "entries": 133,
+      "data_file": "data/wstg.json"
     }
   ]
 }
