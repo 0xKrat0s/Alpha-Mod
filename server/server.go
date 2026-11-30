@@ -89,6 +89,13 @@ type Server struct {
 	// free slots off the same snapshot and over-promote past the limit.
 	concMu sync.Mutex
 
+	// mcpStoreOverride replaces the PostgreSQL-backed MCP server store in tests.
+	mcpStoreOverride mcpStore
+	// mcpCreateMu serializes MCP task creation so a token's quota check and the
+	// task row it accounts for cannot race with a concurrent call on the same
+	// token.
+	mcpCreateMu sync.Mutex
+
 	readyPG readyCache
 
 	cfgMu     sync.Mutex
@@ -1085,12 +1092,28 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/intercept/judge", s.interceptSetJudgeConfig)
 	mux.HandleFunc("GET /api/intercept/judge/usage", s.interceptJudgeUsage) // cumulative token usage of fallback approval
 
+	// MCP server admin API (JWT like every /api route): enable flag, source
+	// allowlist, access tokens (create/list/revoke/delete) and the call audit.
+	mux.HandleFunc("GET /api/mcp-server/settings", s.getMCPServerSettings)
+	mux.HandleFunc("PUT /api/mcp-server/settings", s.putMCPServerSettings)
+	mux.HandleFunc("GET /api/mcp-server/tokens", s.listMCPServerTokens)
+	mux.HandleFunc("POST /api/mcp-server/tokens", s.createMCPServerToken)
+	mux.HandleFunc("POST /api/mcp-server/tokens/{id}/revoke", s.revokeMCPServerToken)
+	mux.HandleFunc("DELETE /api/mcp-server/tokens/{id}", s.deleteMCPServerToken)
+	mux.HandleFunc("GET /api/mcp-server/audit", s.listMCPServerAudit)
+
 	// /api/* goes through CORS + JWT; everything else is served by the embedded
 	// frontend (public — auth is enforced client-side and on the API). With the
 	// no-embed build the webui handler just 404s (run `next dev` separately).
 	api := cors(s.requireAuth(mux))
 	root := http.NewServeMux()
 	root.Handle("/api/", api)
+	// /mcp sits outside the /api JWT middleware on purpose: an external MCP
+	// client has one Authorization header and it carries its scoped access
+	// token, so it could never present an admin JWT at the same time. The
+	// endpoint authenticates with access tokens only and answers 404 while
+	// disabled (ARTEX_MCP_SERVER / mcp_server_enabled).
+	root.HandleFunc(mcpEndpointPath, s.serveMCP)
 	webui := s.webuiHandler()
 	root.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// Document-only headers; the shared ones come from securityHeaders.
