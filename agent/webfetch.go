@@ -27,9 +27,16 @@ import (
 func withWebFetch(ctx context.Context, tools []actool.CoreTool, proxy, caCert string) []actool.CoreTool {
 	scope, scoped := intercept.TargetScopeFromContext(ctx)
 	gated := scoped && scope.Enabled != nil && scope.Enabled()
+	// Keep-alive pooling only when the target gate is NOT active. A gated
+	// fetch must dial per request: the pinned dialer re-verifies every
+	// connection against the pin at dial time, and a pooled connection would
+	// skip that check mid-run (TestTargetGateEndToEndDialRebindBlocked guards
+	// exactly this). Ungated fetches have no boundary to protect, so they get
+	// the pooling win (~2.6x faster repeat fetches).
+	keepAlive := webFetchKeepAlive() && !gated
 	webFetch := actool.NewWebFetch(actool.WebFetchConfig{Proxy: proxy, CACert: caCert, CheckRedirect: intercept.RedirectCheck("WebFetch"),
 		DialContext: intercept.PinnedDialer("WebFetch", scoped), DisableDirectRetry: gated,
-		KeepAlive: webFetchKeepAlive()})
+		KeepAlive: keepAlive})
 	return append(tools[:len(tools):len(tools)], governedFetch{webFetch})
 }
 
