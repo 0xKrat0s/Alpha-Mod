@@ -28,9 +28,8 @@ RUN npm run build:static
 # stage runs on the build platform and cross-compiles to $TARGETARCH without QEMU.
 FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0 AS build
 WORKDIR /src
-# Norma comes from our fork (go.mod replace); sum.golang.org has not indexed it
-# yet, so the checksum-DB lookup would 404. go.sum still pins exact content.
-ENV GONOSUMDB=github.com/0xKrat0s/*
+# Norma comes from our fork (go.mod replace) and is indexed on sum.golang.org;
+# go.sum still pins exact content.
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
