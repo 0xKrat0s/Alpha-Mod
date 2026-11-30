@@ -612,18 +612,18 @@ func TestMCPServerPostgresEndToEnd(t *testing.T) {
 		created = append(created, out.TaskID)
 		return out, nil
 	}
-	parent, err := spawn(fullToken, map[string]any{"description": "mcp parent " + suffix, "goal": "test https://" + inScope, "company_ids": []int64{allowedID}})
+	parent, err := spawn(fullToken, map[string]any{"description": "mcp parent " + suffix, "goal": "authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "company_ids": []int64{allowedID}})
 	if err != nil || parent.TaskID == "" {
 		t.Fatalf("spawn parent: %+v err=%v", parent, err)
 	}
 	if _, ok := m.Task(parent.TaskID); !ok {
 		t.Fatalf("spawned task %s is not in the manager", parent.TaskID)
 	}
-	child, err := spawn(fullToken, map[string]any{"description": "mcp child " + suffix, "goal": "test https://" + outOfScope, "parent_ref": parent.TaskID})
+	child, err := spawn(fullToken, map[string]any{"description": "mcp child " + suffix, "goal": "authorized engagement against https://" + outOfScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "parent_ref": parent.TaskID})
 	if err != nil {
 		t.Fatalf("spawn child: %v", err)
 	}
-	if _, err := spawn(fullToken, map[string]any{"goal": "third task"}); err == nil || !strings.Contains(err.Error(), "per hour") {
+	if _, err := spawn(fullToken, map[string]any{"goal": "third authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only"}); err == nil || !strings.Contains(err.Error(), "per hour") {
 		t.Fatalf("hourly quota not enforced: %v", err)
 	}
 	if _, err := spawn(fullToken, map[string]any{"goal": "x", "company_ids": []int64{999999999}}); err == nil {
@@ -729,19 +729,19 @@ func TestMCPServerPostgresEndToEnd(t *testing.T) {
 		t.Fatalf("restricted list_companies=%+v", companies)
 	}
 	for name, args := range map[string]map[string]any{
-		"no company":       {"goal": "test https://" + inScope},
-		"other company":    {"goal": "test https://" + inScope, "company_ids": []int64{otherID}},
-		"target elsewhere": {"goal": "test https://" + outOfScope, "company_ids": []int64{allowedID}},
-		"hidden parent":    {"goal": "test https://" + inScope, "company_ids": []int64{allowedID}, "parent_ref": child.TaskID},
+		"no company":       {"goal": "authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only"},
+		"other company":    {"goal": "authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "company_ids": []int64{otherID}},
+		"target elsewhere": {"goal": "authorized engagement against https://" + outOfScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "company_ids": []int64{allowedID}},
+		"hidden parent":    {"goal": "authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "company_ids": []int64{allowedID}, "parent_ref": child.TaskID},
 	} {
 		if _, err := spawn(scopedToken, args); err == nil {
 			t.Errorf("restricted token: %s accepted", name)
 		}
 	}
-	if _, err := spawn(scopedToken, map[string]any{"goal": "test https://" + inScope, "company_ids": []int64{allowedID}}); err != nil {
+	if _, err := spawn(scopedToken, map[string]any{"goal": "authorized engagement against https://" + inScope + ": enumerate the attack surface, probe auth and API endpoints, report verified findings only", "company_ids": []int64{allowedID}}); err != nil {
 		t.Fatalf("restricted spawn in scope: %v", err)
 	}
-	if _, err := spawn(scopedToken, map[string]any{"goal": "another in-scope task", "company_ids": []int64{allowedID}}); err == nil || !strings.Contains(err.Error(), "not finished") {
+	if _, err := spawn(scopedToken, map[string]any{"goal": "another in-scope engagement against https://" + inScope + ": enumerate the attack surface and report verified findings", "company_ids": []int64{allowedID}}); err == nil || !strings.Contains(err.Error(), "not finished") {
 		t.Fatalf("active-task quota not enforced: %v", err)
 	}
 
