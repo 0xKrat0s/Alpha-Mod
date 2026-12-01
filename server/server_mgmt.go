@@ -2748,6 +2748,11 @@ func (s *Server) pgListModels(w http.ResponseWriter, r *http.Request) {
 		h.Set("anthropic-version", "2023-06-01")
 		return h
 	}
+	geminiHdr := func() http.Header {
+		h := http.Header{}
+		h.Set("x-goog-api-key", apiKey)
+		return h
+	}
 
 	var candidates []candidate
 	switch provider {
@@ -2759,6 +2764,12 @@ func (s *Server) pgListModels(w http.ResponseWriter, r *http.Request) {
 		}
 		b := strings.TrimRight(strings.TrimSuffix(strings.TrimSuffix(baseURL, "/chat/completions"), "/responses"), "/")
 		candidates = append(candidates, candidate{b + "/models", bearerHdr()})
+	case "gemini":
+		// Google AI Studio (or a compatible proxy) lists models at
+		// {base}/models with the x-goog-api-key header; tolerate a full
+		// endpoint URL or a bare /models root via the shared normalizer.
+		b := agent.GeminiBaseWithVersion(baseURL)
+		candidates = append(candidates, candidate{b + "/models?pageSize=1000", geminiHdr()})
 	case "ollama":
 		// OpenAI-compatible list at {base}/v1/models. Tolerate base URLs with or
 		// without the /v1 suffix (and a full endpoint URL). No auth needed; when a
