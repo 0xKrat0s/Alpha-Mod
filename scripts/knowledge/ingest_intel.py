@@ -12,6 +12,10 @@ precedent sources:
 - kev: CISA Known Exploited Vulnerabilities catalog (daily feed) enriched with
   FIRST EPSS exploitability scores (batch API) — one entry per CVE, keyed to
   vendor/product and CWE ids.
+- hacktricks: technique pages from a local HackTricks-wiki/hacktricks clone
+  (src/pentesting-web; default ~/tmp/hacktricks, override with the
+  ARTEX_HACKTRICKS_PATH env var) — the verbatim markdown head of each page,
+  length-capped. The source skips cleanly when no clone is present.
 
 Everything is bounded (per-source entry caps, description caps), resumable
 (raw responses are cached under scripts/knowledge/cache/ and reused until they
@@ -32,6 +36,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -52,6 +57,9 @@ H1_CSV_URL = "https://raw.githubusercontent.com/InsiderPhD/hackerone-reports/mas
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 EPSS_API = "https://api.first.org/data/v1/epss"
 EPSS_SITE = "https://www.first.org/epss/"
+HT_REPO_URL = "https://github.com/HackTricks-wiki/hacktricks"
+HT_LICENSE_URL = "https://github.com/HackTricks-wiki/hacktricks#license--disclaimer"
+HT_SRC_DIR = "src/pentesting-web"
 
 # Bounds: the pack is embedded in the binary, so entries and descriptions are
 # capped. A cap also bounds a misbehaving source.
@@ -61,6 +69,8 @@ MAX_KEV_ENTRIES = 400
 MAX_PAT_DESCRIPTION = 400
 MAX_H1_DESCRIPTION = 300
 MAX_KEV_DESCRIPTION = 300
+MAX_HACKTRICKS_ENTRIES = 150
+MAX_HACKTRICKS_DESCRIPTION = 400
 
 # Cache freshness: KEV/EPSS refresh daily, the GitHub datasets are slow-moving.
 CACHE_TTL_HOURS = {"pat": 24 * 14, "h1": 24 * 14, "kev": 24, "epss": 24}
@@ -285,6 +295,120 @@ def ingest_kev(offline: bool, refresh: bool) -> tuple[list[dict], str]:
     return entries, sha
 
 
+# ------------------------------------------------------------------- hacktricks
+
+HT_STOPWORDS = {"the", "and", "for", "with", "via", "using", "basic", "advanced",
+                "methodology", "pentesting", "web", "guide", "how", "into", "from"}
+HT_WEAKNESS_PATTERNS = [
+    "xss", "cross-site scripting", "sql injection", "sqli", "ssrf", "csrf",
+    "idor", "graphql", "xxe", "ssti", "template injection", "deserialization",
+    "open redirect", "clickjacking", "path traversal", "file inclusion",
+    "file upload", "jwt", "oauth", "sso", "websocket", "prototype pollution",
+    "request smuggling", "crlf", "cors", "cache poisoning", "cache deception",
+    "race condition", "2fa", "mfa", "otp", "account takeover",
+    "subdomain takeover", "command injection", "dos", "bypass", "injection",
+    "traversal", "privilege escalation",
+]
+
+
+def hacktricks_root() -> Path:
+    override = os.environ.get("ARTEX_HACKTRICKS_PATH")
+    if override:
+        return Path(override).expanduser()
+    return Path.home() / "tmp" / "hacktricks"
+
+
+def ht_slug(name: str) -> str:
+    stem = name.removesuffix(".md")
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").upper()
+    return "HT-" + slug
+
+
+def ht_heading(text: str) -> str:
+    for line in text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return ""
+
+
+def ht_tags(title: str, filename: str) -> list[str]:
+    """Technique name tokens plus the weakness keywords found in the
+    title/filename."""
+    hay = f"{title} {filename}".lower()
+    tags: list[str] = []
+    for token in re.split(r"[^A-Za-z0-9]+", hay):
+        if len(token) > 2 and token not in HT_STOPWORDS and token not in tags:
+            tags.append(token)
+    for pattern in HT_WEAKNESS_PATTERNS:
+        if pattern in hay and pattern not in tags:
+            tags.append(pattern)
+    return tags[:8]
+
+
+def ingest_hacktricks() -> tuple[list[dict], str, int] | tuple[None, None, int]:
+    """One entry per technique page: every top-level markdown page in
+    src/pentesting-web plus the README of every top-level technique folder.
+
+    Content is kept verbatim from the markdown (only the gitbook banner
+    include directives and front matter are dropped) and length-capped from
+    the head of the page. Per-page copies are cached under
+    scripts/knowledge/cache/hacktricks/ the same way the network sources
+    cache raw responses, so the digest and a re-run do not depend on the
+    clone staying put. When the clone is missing the source skips
+    gracefully instead of failing the run.
+    """
+    root = hacktricks_root()
+    base = root / "src" / "pentesting-web"
+    if not base.is_dir():
+        print(f"warn: no HackTricks clone at {root} "
+              f"(git clone https://github.com/HackTricks-wiki/hacktricks there, "
+              f"or set ARTEX_HACKTRICKS_PATH); skipping hacktricks", file=sys.stderr)
+        return None, None, 0
+    pages: list[tuple[str, Path]] = []
+    for child in sorted(base.iterdir(), key=lambda p: p.name.lower()):
+        if child.is_file() and child.suffix == ".md":
+            pages.append((child.name, child))
+        elif child.is_dir() and (child / "README.md").is_file():
+            pages.append((child.name, child / "README.md"))
+    total = len(pages)
+    raw_parts: list[bytes] = []
+    entries: list[dict] = []
+    for name, page in pages[:MAX_HACKTRICKS_ENTRIES]:
+        text = page.read_text(encoding="utf-8", errors="replace")
+        text = re.sub(r"\{\{#include [^}]*\}\}\n?", "", text)  # gitbook banner includes
+        if text.startswith("---"):                                  # front matter
+            end = text.find("\n---", 3)
+            if end != -1:
+                text = text[end + 4:]
+        text = text.lstrip("\n")
+        raw = text.encode("utf-8")
+        raw_parts.append(raw)
+        cache_path = CACHE / "hacktricks" / "pages" / (ht_slug(name) + ".md")
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_path.write_bytes(raw)
+        title = ht_heading(text) or name.removesuffix(".md").replace("-", " ")
+        desc, truncated = text, False
+        if len(text) > MAX_HACKTRICKS_DESCRIPTION:
+            desc = text[:MAX_HACKTRICKS_DESCRIPTION - 1].rstrip() + "…"
+            truncated = True
+        rel = page.relative_to(base)
+        if page.name == "README.md":
+            gh, kind = "/".join(rel.parts[:-1]), "tree"
+        else:
+            gh, kind = rel.as_posix(), "blob"
+        url = f"{HT_REPO_URL}/{kind}/master/{HT_SRC_DIR}/{urllib.parse.quote(gh)}"
+        entries.append({
+            "id": ht_slug(name),
+            "name": title,
+            "category": ht_tags(title, name),
+            "description": desc,
+            "truncated": truncated,
+            "url": url,
+        })
+    digest = hashlib.sha256(b"\n".join(raw_parts)).hexdigest()
+    return entries, digest, total
+
+
 # ----------------------------------------------------------------------- output
 
 MANIFEST_META = {
@@ -305,6 +429,13 @@ MANIFEST_META = {
         "license": "U.S. Government work, public domain (KEV); FIRST EPSS open data, attribution required",
         "license_url": EPSS_SITE,
         "source_url": KEV_URL,
+    },
+    "hacktricks": {
+        "title": "HackTricks pentesting-web technique pages",
+        "license": "CC BY-NC-SA 4.0 (HackTricks) — internal use with attribution; "
+                   "not for redistribution in commercial products",
+        "license_url": HT_LICENSE_URL,
+        "source_url": HT_REPO_URL,
     },
 }
 
@@ -333,14 +464,15 @@ def update_manifest(source: str, sha256: str, count: int) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--source", choices=["all", "pat", "h1", "kev"], default="all")
+    ap.add_argument("--source", choices=["all", "pat", "h1", "kev", "hacktricks"],
+                    default="all")
     ap.add_argument("--offline", action="store_true",
                     help="use only cached data; never touch the network")
     ap.add_argument("--refresh", action="store_true",
                     help="refetch everything, ignoring cache freshness")
     args = ap.parse_args()
 
-    wanted = ["pat", "h1", "kev"] if args.source == "all" else [args.source]
+    wanted = ["pat", "h1", "kev", "hacktricks"] if args.source == "all" else [args.source]
     totals = {}
     for source in wanted:
         if source == "pat":
@@ -350,10 +482,17 @@ def main() -> int:
         elif source == "h1":
             entries, sha = ingest_h1(args.offline, args.refresh)
             print(f"h1: {len(entries)} entries (cap {MAX_H1_ENTRIES})")
-        else:
+        elif source == "kev":
             entries, sha = ingest_kev(args.offline, args.refresh)
             print(f"kev: {len(entries)} entries (cap {MAX_KEV_ENTRIES})")
-        if not entries:
+        else:
+            entries, sha, n_pages = ingest_hacktricks()
+            if entries is None:
+                print("hacktricks: skipped (no clone)")
+                continue
+            print(f"hacktricks: {len(entries)} of {n_pages} technique pages kept "
+                  f"(cap {MAX_HACKTRICKS_ENTRIES})")
+        if entries is not None and not entries:
             raise SystemExit(f"{source}: ingest produced no entries")
         ids = [e["id"] for e in entries]
         if len(ids) != len(set(ids)):
