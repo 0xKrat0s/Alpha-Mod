@@ -205,6 +205,17 @@ func (d *DB) ListPendingIntercepts() ([]InterceptPending, error) {
 	return out, rows.Err()
 }
 
+// HasPendingInterceptsForTask reports whether the task still has an unresolved
+// approval (a queued user decision, or an in-flight intercept waiting on one).
+// The no-result stop-loss never finalizes such a task: the pending row lives
+// exactly while the intercepted call waits on a human, so this one check covers
+// both the "queued approval" and the "running intercept" guard.
+func (d *DB) HasPendingInterceptsForTask(taskID string) (bool, error) {
+	var n int
+	err := d.QueryRow(`SELECT COUNT(*) FROM intercept_pending WHERE task_id=$1 AND status='pending'`, taskID).Scan(&n)
+	return n > 0, err
+}
+
 // GetInterceptPending returns one pending record (nil if absent).
 func (d *DB) GetInterceptPending(id int64) (*InterceptPending, error) {
 	var p InterceptPending
