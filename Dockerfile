@@ -220,6 +220,17 @@ ENV NUCLEI_TEMPLATES_DIR=/opt/nuclei-templates \
 # -duc is what keeps this a check rather than an update: `nuclei -tl` runs the
 # automatic nuclei/templates update check first, so it could replace the pinned set
 # with the latest release inside the layer we are about to inspect.
+# arjun (skills/param-miner): HTTP hidden-parameter discovery, s0md3v/Arjun,
+# AGPL-3.0 (standalone CLI dependency, not linked code — same reasoning as
+# bbot). Pure-Python, so no arch-dependent extras; own venv to isolate it from
+# the image python, pinned version, no runtime pip (egress allowlists).
+ARG ARJUN_VERSION=2.2.7
+RUN set -eux; \
+    python -m venv /opt/arjun; \
+    /opt/arjun/bin/pip install --no-cache-dir "arjun==${ARJUN_VERSION}"; \
+    ln -s /opt/arjun/bin/arjun /usr/local/bin/arjun; \
+    arjun -h >/dev/null
+
 RUN set -eux; \
     ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap; \
     nuclei -version >/dev/null; httpx -version; subfinder -version; katana -version; \
@@ -257,16 +268,6 @@ RUN set -eux; \
     ! grep -qE "Installing|ERRR|CRITICAL" /tmp/bbot-dry.log || { cat /tmp/bbot-dry.log; exit 1; }
 
 
-# arjun (skills/param-miner): HTTP hidden-parameter discovery, s0md3v/Arjun,
-# AGPL-3.0 (standalone CLI dependency, not linked code — same reasoning as
-# bbot). Pure-Python, so no arch-dependent extras; own venv to isolate it from
-# the image python, pinned version, no runtime pip (egress allowlists).
-ARG ARJUN_VERSION=2.2.7
-RUN set -eux; \
-    python -m venv /opt/arjun; \
-    /opt/arjun/bin/pip install --no-cache-dir "arjun==${ARJUN_VERSION}"; \
-    ln -s /opt/arjun/bin/arjun /usr/local/bin/arjun; \
-    arjun -h >/dev/null
 
 # Preinstall Playwright MCP and CLI (globally) so no network download is needed at runtime.
 # @playwright/mcp: the seeded browser MCP runs the playwright-mcp binary directly.
