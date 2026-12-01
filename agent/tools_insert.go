@@ -762,6 +762,11 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// expired, task active, asset matches, declared scope) and audits
 		// every attempt; list_access is the tiny discovery listing.
 		t.applyAccess(), t.listAccess(),
+		// test_access: post-exploitation P2 — credential-reuse DRY-RUN: check
+		// whether a recorded handle would also work on another in-scope asset,
+		// without attaching anything and without recording a session; audited
+		// like a use, scope gate still absolute.
+		t.testAccess(),
 		// Cross-work review: a worker can also reuse other works' observations to avoid
 		// duplicate work.
 		// search_all_worker_traces: no need to know an intent_id first — fish out matching

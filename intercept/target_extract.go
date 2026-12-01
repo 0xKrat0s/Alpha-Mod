@@ -35,6 +35,10 @@ var noTargetTools = toolSet(
 	// actually dials is gated by the tool that performs it. list_access reads
 	// the task's handle ledger.
 	"apply_access", "list_access",
+	// post-exploitation P2: test_access is the credential-reuse DRY-RUN
+	// (session id + asset id, no destination in the input) — it validates
+	// guardrails and audits, but attaches nothing and dials nothing.
+	"test_access",
 	// taxonomy lookup: the input is an id or a keyword, never a connection
 	"knowledge_lookup",
 	// cross-task orchestration, findings and retests (server)
