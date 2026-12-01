@@ -10,15 +10,22 @@
 // persisted alongside (size-guarded) so pending batches survive suspension;
 // a browser restart still drops them, which is the acceptable failure mode
 // for a manual capture session.
+//
+// Capture policy (capture_toggles.js, popup-configured): image/binary bodies
+// are skipped unless the operator opts in, per-origin disables are checked
+// before the debugger attaches and again per request, a dead ingest server
+// drops the OLDEST queued entries past a cap (counted, logged, badge REC!)
+// and a throttled startup HEAD ping fails fast to an ERR badge.
 
 importScripts("capture_utils.js"); // pure helpers, no chrome.* — see capture_utils.js
+importScripts("capture_toggles.js"); // pure toggle/queue-policy helpers — see capture_toggles.js
 
 const FLUSH_AT = 10; // entries per batch
 const MAX_TRACKED = 500; // unfinished requests kept in memory
 // storage.session quota is ~10 MB; only persist the queue well under it so
 // saveState can never blow the quota for a large capture session.
 const MAX_PERSISTED_QUEUE_CHARS = 4 * 1024 * 1024;
-const SKIP_MIME = ["image/", "font/", "audio/", "video/", "application/octet-stream"];
+const PING_THROTTLE_MS = 60 * 1000; // startup ingest ping: at most once per minute
 
 let session = {
   capturing: false,
@@ -27,17 +34,43 @@ let session = {
   requests: new Map(), // debugger requestId -> partial request info
   ingested: 0,
   failed: 0,
+  dropped: 0, // entries discarded by the queue cap while the server was down
   lastError: "",
 };
+
+let pingFailed = false; // startup ingest ping could not reach the server
+let lastPingAt = 0;
+let lastDropLogAt = 0;
 
 // Resolved once at worker startup; event handlers await it so events that
 // wake the worker are never processed against a stale default state.
 const restored = restoreState();
 
+// Fail fast at worker start: if the ingest endpoint is unreachable the user
+// sees ERR immediately instead of after a full queue. Throttled because MV3
+// wakes this worker often.
+pingIngest().catch(() => {});
+
+// Single badge writer for every state transition (start/stop/restore/drop/
+// ping), so the icon can never contradict the session state. While capturing
+// the badge is REC, or REC! once the queue cap has dropped entries; ERR when
+// idle but the startup ping failed; empty otherwise.
+function updateBadge() {
+  const text = CaptureToggles.badgeTextFor({
+    capturing: session.capturing,
+    dropped: session.dropped,
+    pingFailed,
+  });
+  chrome.action.setBadgeText({ text });
+  if (text) {
+    chrome.action.setBadgeBackgroundColor({ color: text === "ERR" ? "#b91c1c" : "#c2410c" });
+  }
+}
+
 async function restoreState() {
   try {
     const st = await chrome.storage.session.get([
-      "capturing", "tabId", "ingested", "failed", "lastError", "queue",
+      "capturing", "tabId", "ingested", "failed", "dropped", "lastError", "queue",
     ]);
     if (!st.capturing || st.tabId == null) return;
     // Verify the debugger is still attached (the tab may be gone after the
@@ -47,16 +80,16 @@ async function restoreState() {
     session.tabId = st.tabId;
     session.ingested = st.ingested || 0;
     session.failed = st.failed || 0;
+    session.dropped = st.dropped || 0;
     session.lastError = st.lastError || "";
     session.queue = Array.isArray(st.queue) ? st.queue : [];
-    chrome.action.setBadgeText({ text: "REC" });
-    chrome.action.setBadgeBackgroundColor({ color: "#c2410c" });
+    updateBadge();
   } catch (e) {
     // capture cannot resume: clear the stale state instead of ignoring events
     session.capturing = false;
     session.tabId = null;
     session.lastError = `capture did not resume after worker restart: ${e.message}`;
-    chrome.action.setBadgeText({ text: "" });
+    updateBadge();
     await chrome.storage.session.remove(["capturing", "tabId", "queue"]);
     await saveState();
   }
@@ -68,6 +101,7 @@ async function saveState() {
     tabId: session.tabId,
     ingested: session.ingested,
     failed: session.failed,
+    dropped: session.dropped,
     lastError: session.lastError,
     queued: session.queue.length,
   };
@@ -84,28 +118,77 @@ async function getConfig() {
   return { serverUrl: serverUrl.replace(/\/+$/, ""), token };
 }
 
-async function getActiveTabId() {
+// Capture toggles live in chrome.storage.sync so they follow the profile and
+// are re-read on EVERY use: a popup change applies to a running capture
+// immediately, no restart needed.
+async function getToggles() {
+  const { captureToggles = {} } = await chrome.storage.sync.get("captureToggles");
+  return { ...CaptureToggles.DEFAULT_TOGGLES, ...captureToggles };
+}
+
+async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab ? tab.id : null;
+  return tab || null;
+}
+
+// Fail fast: cheap HEAD probe of the ingest endpoint with the token. Any
+// HTTP response means the server is reachable (405/401 included); only a
+// fetch rejection — connection refused, DNS, TLS — is an outage, surfaced
+// as an ERR badge and lastError. A successful later flush also clears it.
+async function pingIngest() {
+  const now = Date.now();
+  if (now - lastPingAt < PING_THROTTLE_MS) return;
+  lastPingAt = now;
+  const { serverUrl, token } = await getConfig();
+  if (!CaptureToggles.isConfigured(serverUrl, token)) return;
+  try {
+    await fetch(`${serverUrl}/api/traffic/ingest`, {
+      method: "HEAD",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    pingFailed = false;
+    if (session.lastError.startsWith("ingest unreachable")) session.lastError = "";
+  } catch (e) {
+    pingFailed = true;
+    session.lastError = `ingest unreachable at startup: ${e.message}`;
+    await saveState();
+  }
+  updateBadge();
 }
 
 async function start() {
   if (session.capturing) return { ok: true };
   const { serverUrl, token } = await getConfig();
-  if (!serverUrl || !token) {
+  if (!CaptureToggles.isConfigured(serverUrl, token)) {
     return { ok: false, error: "Set the ARTEX URL and token first." };
   }
-  const tabId = await getActiveTabId();
-  if (tabId == null) return { ok: false, error: "No active tab." };
+  const tab = await getActiveTab();
+  if (!tab || tab.id == null) return { ok: false, error: "No active tab." };
+  // Per-origin disable: check the tab's own origin BEFORE attaching the
+  // debugger, so a disabled origin never gets captured at all.
+  const toggles = await getToggles();
+  if (CaptureToggles.isOriginDisabled(tab.url, toggles.disabledOrigins)) {
+    const origin = new URL(tab.url).origin;
+    return { ok: false, error: `Capture is disabled for ${origin} (popup → capture settings).` };
+  }
   try {
-    await chrome.debugger.attach({ tabId }, "1.3");
-    await chrome.debugger.sendCommand({ tabId }, "Network.enable", {});
+    await chrome.debugger.attach({ tabId: tab.id }, "1.3");
+    await chrome.debugger.sendCommand({ tabId: tab.id }, "Network.enable", {});
   } catch (e) {
     return { ok: false, error: `attach failed: ${e.message}` };
   }
-  session = { ...session, capturing: true, tabId, queue: [], requests: new Map(), ingested: 0, failed: 0, lastError: "" };
-  chrome.action.setBadgeText({ text: "REC" });
-  chrome.action.setBadgeBackgroundColor({ color: "#c2410c" });
+  session = {
+    ...session,
+    capturing: true,
+    tabId: tab.id,
+    queue: [],
+    requests: new Map(),
+    ingested: 0,
+    failed: 0,
+    dropped: 0,
+    lastError: "",
+  };
+  updateBadge();
   await saveState();
   return { ok: true };
 }
@@ -123,23 +206,19 @@ async function stop() {
   }
   session.capturing = false;
   session.tabId = null;
-  chrome.action.setBadgeText({ text: "" });
+  updateBadge();
   await saveState();
   return { ok: true };
 }
 
-function skipBody(mimeType) {
-  const mt = (mimeType || "").toLowerCase();
-  return SKIP_MIME.some((p) => mt.startsWith(p));
-}
-
 async function queueExchange(info, response) {
+  const toggles = await getToggles();
   const respHeaders = normalizeHeaders(response.headers);
   const mime = respHeaders["content-type"] || "";
 
   const reqBody = truncateBody(info.postData || "");
   let respBody = "";
-  if (!skipBody(mime)) {
+  if (!CaptureToggles.shouldSkipBody(mime, toggles.skipImages)) {
     try {
       const body = await chrome.debugger.sendCommand(
         { tabId: session.tabId },
@@ -203,12 +282,31 @@ async function flush() {
     session.ingested += out.ingested || 0;
     session.failed += out.failed || 0;
     session.lastError = out.failed ? `${out.failed} entries rejected by the server` : "";
+    pingFailed = false; // a successful POST proves the server is back up
   } catch (e) {
-    // put the batch back (oldest first) but cap the queue so a dead server
-    // cannot grow memory unbounded
-    session.queue = batch.concat(session.queue).slice(0, 200);
+    // put the batch back (oldest first); while the server stays down the
+    // queue grows to the cap and then drops the OLDEST entries, counting
+    // each one in session.dropped — bounded memory, and the loss is visible
+    // in the badge (REC!), the popup status and a rate-limited log line.
+    const { queue: capped, dropped } = CaptureToggles.applyQueueCap(
+      batch.concat(session.queue),
+      CaptureToggles.MAX_QUEUE
+    );
+    session.queue = capped;
+    if (dropped > 0) {
+      session.dropped += dropped;
+      if (CaptureToggles.shouldLogDrop(Date.now(), lastDropLogAt)) {
+        console.warn(
+          `[artex-capture] ingest still failing: dropped ${dropped} oldest queued ` +
+            `entr${dropped === 1 ? "y" : "ies"} (session total: ${session.dropped}); ` +
+            `queue capped at ${CaptureToggles.MAX_QUEUE}`
+        );
+        lastDropLogAt = Date.now();
+      }
+    }
     session.lastError = e.message;
   }
+  updateBadge();
   await saveState();
 }
 
@@ -216,6 +314,16 @@ chrome.debugger.onEvent.addListener(async (source, method, params) => {
   await restored;
   if (!session.capturing || !source.tabId || source.tabId !== session.tabId) return;
   if (method === "Network.requestWillBeSent") {
+    // Per-origin disable: gate BEFORE tracking, so a request on a disabled
+    // origin never produces a queued exchange. Toggle storage unavailable:
+    // fail open (capture rather than silently lose traffic).
+    let toggles;
+    try {
+      toggles = await getToggles();
+    } catch (_) {
+      toggles = CaptureToggles.DEFAULT_TOGGLES;
+    }
+    if (CaptureToggles.isOriginDisabled(params.request.url, toggles.disabledOrigins)) return;
     const postData = truncateBody(params.request.postData || "");
     if (!session.requests.has(params.requestId) && session.requests.size >= MAX_TRACKED) {
       const oldest = session.requests.keys().next().value;
@@ -244,15 +352,21 @@ chrome.debugger.onEvent.addListener(async (source, method, params) => {
   }
 });
 
-chrome.debugger.onDetach.addListener((source) => {
+chrome.debugger.onDetach.addListener(async (source) => {
   if (session.capturing && source.tabId === session.tabId) {
     // DevTools opened, or the tab navigated somewhere undebaggable: stop
-    // cleanly instead of silently dropping events.
+    // cleanly instead of silently dropping events. Auto-flush whatever the
+    // queue still holds before the capture state is torn down.
+    try {
+      await flush();
+    } catch (_) {
+      // best effort — the detach itself must still be recorded
+    }
     session.capturing = false;
     session.tabId = null;
     session.lastError = "debugger detached (DevTools opened?)";
-    chrome.action.setBadgeText({ text: "" });
-    saveState();
+    updateBadge();
+    await saveState();
   }
 });
 
@@ -260,14 +374,18 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
     switch (msg?.type) {
       case "getState": {
+        const cfg = await getConfig();
         sendResponse({
           capturing: session.capturing,
           tabId: session.tabId,
           ingested: session.ingested,
           failed: session.failed,
+          dropped: session.dropped,
           queued: session.queue.length,
           lastError: session.lastError,
-          configured: !!(await getConfig()).serverUrl,
+          // configured means the URL *and* a token are present — a URL alone
+          // can never authenticate an ingest request.
+          configured: CaptureToggles.isConfigured(cfg.serverUrl, cfg.token),
         });
         return;
       }
@@ -295,6 +413,7 @@ async function stateSnapshot() {
     tabId: session.tabId,
     ingested: session.ingested,
     failed: session.failed,
+    dropped: session.dropped,
     queued: session.queue.length,
     lastError: session.lastError,
   };
