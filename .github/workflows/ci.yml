@@ -27,19 +27,23 @@ jobs:
           --health-retries 10
     env:
       ARTEX_PG_DSN: postgres://artex:testpass@localhost:5432/artextest?sslmode=disable
-      ARTEX_TEST_PG_DUMP: /usr/lib/postgresql/16/bin/pg_dump
-      ARTEX_TEST_PG_RESTORE: /usr/lib/postgresql/16/bin/pg_restore
+      ARTEX_TEST_PG_DUMP: /usr/local/bin/pg_dump
+      ARTEX_TEST_PG_RESTORE: /usr/local/bin/pg_restore
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      # version-matched client tools for the backup/restore e2e (the runner's
-      # pg_dump may not match the postgres:16 service)
-      - name: postgres client tools
+      # version-matched client tools for the backup/restore e2e: the runner's
+      # stock pg_dump may be a different major version than the postgres:16
+      # service (a v17 dump emits SET transaction_timeout, which v16 rejects),
+      # so wrap the service image's own binaries instead of apt-installing.
+      - name: postgres client tools (docker, version-matched)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          printf '#!/bin/sh\nexec docker run --rm -i --network host postgres:16-alpine pg_dump "$@"\n' | sudo tee /usr/local/bin/pg_dump >/dev/null
+          printf '#!/bin/sh\nexec docker run --rm -i --network host postgres:16-alpine pg_restore "$@"\n' | sudo tee /usr/local/bin/pg_restore >/dev/null
+          sudo chmod +x /usr/local/bin/pg_dump /usr/local/bin/pg_restore
+          /usr/local/bin/pg_dump --version
       - name: gofmt
         run: |
           files=$(gofmt -l $(git ls-files '*.go'))
