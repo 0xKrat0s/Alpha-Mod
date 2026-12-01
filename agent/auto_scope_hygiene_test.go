@@ -28,16 +28,18 @@ func TestTaskScopeLabelIsHonest(t *testing.T) {
 }
 
 // TestAutoScopeOutsideDeclaredRootExcluded: a worker inserts one host under the
-// declared root and one host outside it. Both get an auto scope row and an intent
-// anchor, but only the host under the declared root enters the coverage
-// denominator and list_untested_assets.
+// declared root and one host outside it. The in-scope host gets an auto scope
+// row and enters the coverage denominator and list_untested_assets; the
+// out-of-scope host is refused by the scope-expansion gate (no asset row, no
+// scope row) and recorded as a pending scope-expansion intent for the operator.
 func TestAutoScopeOutsideDeclaredRootExcluded(t *testing.T) {
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
 
 	stamp := time.Now().UnixNano()
-	declared := fmt.Sprintf("app.f8-%d.invalid", stamp)
-	inside := "v1." + declared
+	root := fmt.Sprintf("f8-%d.invalid", stamp)
+	declared := "app." + root
+	inside := "v1." + root
 	outsideRoot := fmt.Sprintf("f8-planted-%d.invalid", stamp)
 	outside := "x." + outsideRoot
 
@@ -48,11 +50,14 @@ func TestAutoScopeOutsideDeclaredRootExcluded(t *testing.T) {
 	assets := d.Assets()
 	t.Cleanup(func() {
 		_ = d.DeleteTask(task.ID)
+		_, _ = d.Exec(`DELETE FROM intercept_pending WHERE tool_name=$1 AND task_id=$2`,
+			db.ScopeExpansionToolName, task.ID)
 		_, _ = d.Exec(`DELETE FROM assets WHERE domain IN ($1,$2,$3) OR root_domain IN ($4,$5)`,
-			declared, inside, outside, fmt.Sprintf("f8-%d.invalid", stamp), outsideRoot)
+			declared, inside, outside, root, outsideRoot)
 	})
-	// The goal target, as the goal decomposer registers it through add_task_scope.
-	if _, err := assets.AddAgentScope(task.ID, "subdomain", declared, "goal target", "agent"); err != nil {
+	// The goal target, as the goal decomposer registers it through add_task_scope:
+	// a declared root domain, so "inside" is genuinely covered by the scope.
+	if _, err := assets.AddAgentScope(task.ID, "root_domain", root, "goal target", "agent"); err != nil {
 		t.Fatal(err)
 	}
 	store := d.Exploration(task.ExplorationID)
@@ -69,8 +74,13 @@ func TestAutoScopeOutsideDeclaredRootExcluded(t *testing.T) {
 		map[string]any{"type": "subdomain", "domain": inside},
 		map[string]any{"type": "subdomain", "domain": outside},
 	}})
-	if errs, _ := out["errors"].([]any); len(errs) > 0 {
-		t.Fatalf("insert_assets errors: %v", errs)
+	results, _ := out["results"].([]any)
+	if len(results) != 1 {
+		t.Fatalf("results=%v, want only the in-scope host registered", results)
+	}
+	errs, _ := out["errors"].([]any)
+	if len(errs) != 1 {
+		t.Fatalf("errors=%v, want one gate refusal", errs)
 	}
 	scope, err := assets.ListTaskScope(task.ID)
 	if err != nil {
@@ -82,8 +92,19 @@ func TestAutoScopeOutsideDeclaredRootExcluded(t *testing.T) {
 			autoRows[row.Domain] = true
 		}
 	}
-	if !autoRows[inside] || !autoRows[outside] {
-		t.Fatalf("both hosts should be auto-scoped: %+v", scope)
+	if !autoRows[inside] {
+		t.Fatalf("the in-scope host should be auto-scoped: %+v", scope)
+	}
+	if autoRows[outside] {
+		t.Fatalf("the out-of-scope host must not be auto-scoped (scope-expansion gate): %+v", scope)
+	}
+	// The refusal left a pending scope-expansion intent for the operator.
+	pend, err := assets.ListPendingScopeExpansions(task.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pend) != 1 || pend[0].Kind != "subdomain" || pend[0].Value != outside {
+		t.Fatalf("pending scope expansions = %+v, want one subdomain intent for %s", pend, outside)
 	}
 
 	planner := NewToolSet(store, "planner")
@@ -93,8 +114,8 @@ func TestAutoScopeOutsideDeclaredRootExcluded(t *testing.T) {
 	if !ok {
 		t.Fatal("coverage block missing from graph overview")
 	}
-	if got := coverage["denominator"]; got != 1 {
-		t.Fatalf("coverage denominator = %v, want 1 (only %s)", got, inside)
+	if got := coverage["denominator"]; got != 2 {
+		t.Fatalf("coverage denominator = %v, want 2 (%s + the root asset its insert side effect auto-created, both under the declared root)", got, inside)
 	}
 	untested := fmt.Sprint(callReadJSON(t, planner.listUntestedAssets(), `{"page":1,"page_size":50}`))
 	if !strings.Contains(untested, inside) {

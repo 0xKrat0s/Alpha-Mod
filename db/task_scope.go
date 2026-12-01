@@ -9,6 +9,30 @@ import (
 	"strings"
 )
 
+// queryRow / query / exec run on the store's transaction when one is open,
+// else on the pool. The new scope-expansion and access-session stores share
+// them so every write lands inside a caller's mutation transaction.
+func (s *AssetStore) queryRow(q string, args ...any) *sql.Row {
+	if s.tx != nil {
+		return s.tx.QueryRow(q, args...)
+	}
+	return s.db.QueryRow(q, args...)
+}
+
+func (s *AssetStore) query(q string, args ...any) (*sql.Rows, error) {
+	if s.tx != nil {
+		return s.tx.Query(q, args...)
+	}
+	return s.db.Query(q, args...)
+}
+
+func (s *AssetStore) exec(q string, args ...any) (sql.Result, error) {
+	if s.tx != nil {
+		return s.tx.Exec(q, args...)
+	}
+	return s.db.Exec(q, args...)
+}
+
 // TaskScope is one row of a task's test scope — coverage scope, not enforced: it is
 // the coverage denominator and the filter for asset queries, and nothing blocks a
 // tool call outside it. Rows come from insertAssets / intent asset_ids (source='auto',
@@ -117,14 +141,29 @@ func (s *AssetStore) AddAutoScope(taskID int64, assetType, domain, rawURL, ip st
 	if taskID <= 0 {
 		return nil
 	}
+	if ts, ok := s.CandidateAutoScope(taskID, assetType, domain, rawURL, ip); ok {
+		return s.upsertTaskScope(ts)
+	}
+	return nil
+}
+
+// CandidateAutoScope mirrors AddAutoScope: it computes the precise scope entry
+// ONE explicitly-inserted asset item would add (same granularity rule) without
+// writing it. ok=false when the item carries no scopable identity. The
+// scope-expansion gate uses it to test an item against the declared scope
+// before anything is registered.
+func (s *AssetStore) CandidateAutoScope(taskID int64, assetType, domain, rawURL, ip string) (TaskScope, bool) {
+	if taskID <= 0 {
+		return TaskScope{}, false
+	}
 	switch assetType {
 	case "root_domain":
 		if d := DomainKey(domain); d != "" {
-			return s.upsertTaskScope(TaskScope{TaskID: taskID, Kind: "root_domain", Domain: d})
+			return TaskScope{TaskID: taskID, Kind: "root_domain", Domain: d}, true
 		}
 	case "subdomain":
 		if d := DomainKey(domain); d != "" {
-			return s.upsertTaskScope(TaskScope{TaskID: taskID, Kind: "subdomain", Domain: d})
+			return TaskScope{TaskID: taskID, Kind: "subdomain", Domain: d}, true
 		}
 	case "service", "endpoint":
 		host := domain
@@ -133,24 +172,27 @@ func (s *AssetStore) AddAutoScope(taskID int64, assetType, domain, rawURL, ip st
 		}
 		host = DomainKey(host)
 		if host != "" && net.ParseIP(host) == nil {
-			return s.upsertTaskScope(TaskScope{TaskID: taskID, Kind: "subdomain", Domain: host})
+			return TaskScope{TaskID: taskID, Kind: "subdomain", Domain: host}, true
 		}
 		// IP-literal host or no host → fall back to ip scope if we have one.
 		if c := ipToHostCIDR(ip); c != "" {
-			return s.upsertTaskScope(TaskScope{TaskID: taskID, Kind: "ip", Net: c})
+			return TaskScope{TaskID: taskID, Kind: "ip", Net: c}, true
 		}
 	case "ip":
 		if c := ipToHostCIDR(ip); c != "" {
-			return s.upsertTaskScope(TaskScope{TaskID: taskID, Kind: "ip", Net: c})
+			return TaskScope{TaskID: taskID, Kind: "ip", Net: c}, true
 		}
 	}
-	return nil
+	return TaskScope{}, false
 }
 
 // AddAgentScope parses a (kind,value) pair and records it as task scope.
 // source is "agent" when called from an LLM tool, "manual" from the UI.
 // company: value = company name or id (must already exist). root_domain/subdomain:
 // value = a domain. ip/cidr: value = an IP or CIDR (bare IP → /32,/128).
+// The scope-expansion gate does NOT run here: callers that must not widen the
+// scope on their own use ProposeAgentScope, which turns an expansion into a
+// pending scope-expansion intent instead of a scope row.
 func (s *AssetStore) AddAgentScope(taskID int64, kind, value, reason, source string) (TaskScope, error) {
 	if source == "" {
 		source = "agent"
@@ -159,6 +201,33 @@ func (s *AssetStore) AddAgentScope(taskID int64, kind, value, reason, source str
 	if taskID <= 0 {
 		return ts, fmt.Errorf("task_id is required")
 	}
+	parsed, err := s.parseAgentScope(kind, value)
+	if err != nil {
+		return ts, err
+	}
+	ts.Kind, ts.Domain, ts.Net, ts.CompanyID, ts.Value = parsed.Kind, parsed.Domain, parsed.Net, parsed.CompanyID, parsed.Value
+	if source == "agent" {
+		expanded, err := s.isScopeExpansion(taskID, ts)
+		if err != nil {
+			// The declared scope could not be read, so coverage is unknown:
+			// record the addition as an expansion rather than as in-scope.
+			expanded = true
+		}
+		ts.Expanded = expanded
+	}
+	if err := s.upsertTaskScope(ts); err != nil {
+		return ts, err
+	}
+	return ts, nil
+}
+
+// parseAgentScope validates one (kind, value) scope entry and fills the matching
+// TaskScope fields. No task and no write: the entry is only interpreted. A bare
+// IP under kind ip/cidr normalizes ts.Kind to "ip" (/32 or /128). The
+// scope-expansion gate (ProposeAgentScope) and the operator's approval path both
+// reuse it so an entry means the same thing wherever it is written.
+func (s *AssetStore) parseAgentScope(kind, value string) (TaskScope, error) {
+	ts := TaskScope{Kind: kind}
 	value = strings.TrimSpace(value)
 	if value == "" {
 		return ts, fmt.Errorf("value must not be empty")
@@ -222,25 +291,70 @@ func (s *AssetStore) AddAgentScope(taskID int64, kind, value, reason, source str
 	default:
 		return ts, fmt.Errorf("unsupported kind: %s (company/root_domain/subdomain/ip/cidr/icp/keyword)", kind)
 	}
-	if source == "agent" {
-		expanded, err := s.isScopeExpansion(taskID, ts)
-		if err != nil {
-			// The declared scope could not be read, so coverage is unknown:
-			// record the addition as an expansion rather than as in-scope.
-			expanded = true
-		}
-		ts.Expanded = expanded
-	}
-	if err := s.upsertTaskScope(ts); err != nil {
-		return ts, err
-	}
 	return ts, nil
+}
+
+// ProposeAgentScope is the gated path an AGENT uses to add task scope. An entry
+// covered by the declared scope is written at once (same as AddAgentScope).
+// An entry that WIDENS the declared scope is not written: a pending
+// scope-expansion intent is recorded instead (riding the operator's approval
+// queue) and pending=true is returned — the caller must not add the scope row
+// itself. A declared scope that cannot be read fails closed: the entry is
+// treated as an expansion.
+func (s *AssetStore) ProposeAgentScope(taskID int64, kind, value, reason, discoveredBy string) (TaskScope, ScopeExpansionIntent, bool, error) {
+	ts, err := s.parseAgentScope(kind, value)
+	if err != nil {
+		return ts, ScopeExpansionIntent{}, false, err
+	}
+	ts.TaskID, ts.Source, ts.Reason = taskID, "agent", reason
+	expanded, err := s.isScopeExpansion(taskID, ts)
+	if err != nil {
+		// The declared scope could not be read, so coverage is unknown:
+		// treat the addition as an expansion rather than as in-scope.
+		expanded = true
+	}
+	if !expanded {
+		ts.Expanded = false
+		if err := s.upsertTaskScope(ts); err != nil {
+			return ts, ScopeExpansionIntent{}, false, err
+		}
+		return ts, ScopeExpansionIntent{}, false, nil
+	}
+	intent, _, err := s.CreateScopeExpansionIntent(taskID, ts.Kind, ExpansionIntentValue(ts), reason, discoveredBy)
+	return ts, intent, true, err
+}
+
+// ExpansionIntentValue renders a parsed scope entry as the value string an
+// expansion intent stores (the same string parseAgentScope accepts back, so an
+// approved intent can be rewritten as a scope row without further mapping).
+func ExpansionIntentValue(ts TaskScope) string {
+	switch ts.Kind {
+	case "company":
+		if ts.CompanyID != nil {
+			return strconv.FormatInt(*ts.CompanyID, 10)
+		}
+	case "root_domain", "subdomain":
+		return ts.Domain
+	case "ip", "cidr":
+		return ts.Net
+	case "icp", "keyword":
+		return ts.Value
+	}
+	return ""
 }
 
 // isScopeExpansion reports whether adding candidate widens an already-declared
 // task scope. When the task has no declared scope yet (initial goal registration)
 // it returns false. When covered by an existing declared root_domain, company,
 // cidr/ip, or exact entry it returns false; otherwise true.
+// IsScopeExpansion reports whether adding candidate widens the task's
+// already-declared scope (the exported form of the gate's coverage check; see
+// isScopeExpansion). An unreadable declared scope is an error — callers fail
+// closed.
+func (s *AssetStore) IsScopeExpansion(taskID int64, candidate TaskScope) (bool, error) {
+	return s.isScopeExpansion(taskID, candidate)
+}
+
 func (s *AssetStore) isScopeExpansion(taskID int64, candidate TaskScope) (bool, error) {
 	existing, err := s.ListTaskScope(taskID)
 	if err != nil {
