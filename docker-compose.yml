@@ -71,6 +71,9 @@ services:
       ARTEX_WEBFETCH_KEEPALIVE: ${ARTEX_WEBFETCH_KEEPALIVE:-1}
       ARTEX_NOISE_PROFILE: ${ARTEX_NOISE_PROFILE:-}
       ARTEX_TARGET_USER_AGENT: ${ARTEX_TARGET_USER_AGENT:-}
+      # Task egress allowlist: hosts/IPs/CIDRs every agent-owned connection must
+      # be covered by (see .env.example). Empty = off.
+      ARTEX_EGRESS_ALLOWLIST: ${ARTEX_EGRESS_ALLOWLIST:-}
       # Hierarchical run budgets: unset or 0 = unlimited (no change). See README.
       ARTEX_TASK_BUDGET_TOKENS: ${ARTEX_TASK_BUDGET_TOKENS:-}
       ARTEX_TASK_BUDGET_TURNS: ${ARTEX_TASK_BUDGET_TURNS:-}
