@@ -423,6 +423,12 @@ func (s *Server) interceptDecide(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
+	// A scope-expansion approval rides this endpoint like any other pending
+	// request; on success apply the decision to the intent (approve rewrites the
+	// task scope, deny closes it). Non-expansion requests are a no-op there.
+	if d := s.m.pg; d != nil {
+		s.settleScopeExpansion(d, id, req.Decision == "allowed", s.approver(r))
+	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 
@@ -470,6 +476,7 @@ func (s *Server) interceptBatchDecide(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	approver, addr := s.approver(r), clientIP(r, s.trustedProxies)
+	pgdb := s.m.pg
 	results := make([]batchDecideResult, 0, len(ids))
 	decided := 0
 	for _, id := range ids {
@@ -478,6 +485,9 @@ func (s *Server) interceptBatchDecide(w http.ResponseWriter, r *http.Request) {
 			res.OK, res.Error = false, err.Error()
 		} else {
 			decided++
+			if pgdb != nil {
+				s.settleScopeExpansion(pgdb, id, req.Decision == "allowed", approver)
+			}
 		}
 		results = append(results, res)
 	}
