@@ -1,6 +1,6 @@
 ---
 name: subdomain-takeover
-description: Invoke this skill when a hunt task covers subdomain takeover: dangling DNS records (CNAME/A pointing at decommitted third-party services), takeover fingerprinting and verification, or when recon surfaced NXDOMAIN CNAME targets. Read-only detection and evidence collection; it never claims the record.
+description: "Invoke this skill when a hunt task covers subdomain takeover: dangling DNS records (CNAME/A pointing at decommitted third-party services), takeover fingerprinting and verification, or when recon surfaced NXDOMAIN CNAME targets. Read-only detection and evidence collection; it never claims the record."
 ---
 
 # Subdomain Takeover (dangling DNS detection and verification)
