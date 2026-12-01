@@ -58,5 +58,16 @@ HackTricks pentesting-web pages (hacktricks)
   length-capped for tool output, and links back to the upstream page.
   Source: https://github.com/HackTricks-wiki/hacktricks
 
+HexBrain report pack (hexbrain)
+  Generated locally by scripts/knowledge/hexbrain_convert.py from the
+  operator's own HexBrain (hexbrainai.com) self-host SQLite database; the
+  converted file is operator-local data and is not embedded in the binary by
+  default. Report titles, summaries and body excerpts originate from
+  publicly disclosed HackerOne reports and remain © the original reporters
+  and HackerOne; every entry links back to the report it came from. CVE
+  band/EPSS data follows HexBrain's CVE map (EPSS data by FIRST.org,
+  attribution required).
+  Source: https://github.com/hackerspider1/hexbrainai.com
+
 The canonical text and the full license terms are at the URL in each entry and
 in knowledge/licenses/.
