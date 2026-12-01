@@ -222,17 +222,26 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	ARTEX_LLM_PROVIDER = anthropic|openai|openai-responses|ollama (default: inferred from keys)
+//	ARTEX_LLM_PROVIDER = anthropic|openai|openai-responses|ollama|gemini (default: inferred from keys)
 //	ARTEX_LLM_MODEL    = model id        (default: per provider)
-//	ARTEX_LLM_BASE_URL = endpoint        (optional; ollama defaults to localhost:11434/v1)
+//	ARTEX_LLM_BASE_URL = endpoint        (optional; ollama defaults to localhost:11434/v1,
+//	                                    gemini defaults to Google AI Studio /v1beta)
 //	ARTEX_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY         = credentials (unused for ollama)
+//	ARTEX_GEMINI_API_KEY (or GEMINI_API_KEY / GOOGLE_API_KEY) = Gemini credential
 func FromEnv() (Config, bool) {
 	// Case- and space-insensitive: "Ollama" used to miss every case below and
 	// fall through to anthropic, sending ANTHROPIC_API_KEY to the Ollama base URL.
 	prov := strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_LLM_PROVIDER")))
 	anthKey := os.Getenv("ANTHROPIC_API_KEY")
 	oaiKey := os.Getenv("OPENAI_API_KEY")
+	geminiKey := strings.TrimSpace(os.Getenv("ARTEX_GEMINI_API_KEY"))
+	if geminiKey == "" {
+		geminiKey = os.Getenv("GEMINI_API_KEY")
+	}
+	if geminiKey == "" {
+		geminiKey = os.Getenv("GOOGLE_API_KEY")
+	}
 
 	if prov == "" {
 		switch {
@@ -240,6 +249,8 @@ func FromEnv() (Config, bool) {
 			prov = "anthropic"
 		case oaiKey != "":
 			prov = "openai"
+		case geminiKey != "":
+			prov = "gemini"
 		default:
 			return Config{}, false
 		}
@@ -282,6 +293,13 @@ func FromEnv() (Config, bool) {
 		c.CustomHeaders = os.Getenv("ARTEX_LLM_CUSTOM_HEADERS")
 		if c.BaseURL == "" || c.Model == "" {
 			return Config{}, false
+		}
+	case "gemini":
+		c.Format = FormatGemini
+		c.BaseURL = NormalizeGeminiBaseURL(c.BaseURL)
+		c.APIKey = geminiKey
+		if c.Model == "" {
+			c.Model = defaultGeminiModel
 		}
 	default:
 		c.Format = llm.FormatAnthropic
@@ -338,6 +356,14 @@ func ConfigFrom(provider, model, baseURL, apiKey, proxy string) Config {
 		c.Format = FormatBedrockGateway
 		// No public-provider defaults: an absent URL, model or token fails closed.
 		c.BaseURL = strings.TrimRight(strings.TrimSuffix(strings.TrimSuffix(c.BaseURL, "/invoke-with-response-stream"), "/invoke"), "/")
+	case "gemini":
+		c.Format = FormatGemini
+		// Tolerate a full endpoint URL or a bare /models root; the provider
+		// appends /models/{model}:generateContent (or :streamGenerateContent).
+		c.BaseURL = NormalizeGeminiBaseURL(c.BaseURL)
+		if c.Model == "" {
+			c.Model = defaultGeminiModel
+		}
 	default:
 		c.Format = llm.FormatAnthropic
 		// provider appends "/v1/messages".
@@ -360,7 +386,7 @@ func isFalsy(s string) bool {
 }
 
 // Provider returns the short provider name
-// ("anthropic"/"openai"/"openai-responses"/"ollama").
+// ("anthropic"/"openai"/"openai-responses"/"ollama"/"bedrock-gateway"/"gemini").
 func (c Config) Provider() string {
 	switch c.Format {
 	case llm.FormatOpenAI:
@@ -371,6 +397,8 @@ func (c Config) Provider() string {
 		return "ollama"
 	case FormatBedrockGateway:
 		return "bedrock-gateway"
+	case FormatGemini:
+		return "gemini"
 	}
 	return "anthropic"
 }
@@ -382,6 +410,21 @@ func (c Config) NewProvider() (llm.Provider, error) {
 	client, err := quotaAwareHTTPClient(c.Proxy, c.SessionHeaderKey, c.UserAgent)
 	if err != nil {
 		return nil, err
+	}
+	// Native Gemini: the provider is implemented in this package (norma has no
+	// gemini wire format), speaking directly to generateContent over the same
+	// quota-aware HTTP client (proxy, session header, UA, llmrec capture all
+	// apply). Rate limiting uses the SDK's shared limiter wrapper so planner +
+	// workers + main agent stay bounded by one limit like every other format.
+	if c.Format == FormatGemini {
+		gp, err := newGeminiProvider(c, client)
+		if err != nil {
+			return nil, err
+		}
+		if c.RatePerSecond > 0 || c.RatePerMinute > 0 {
+			return llm.RateLimited(gp, llm.RateLimit{PerSecond: c.RatePerSecond, PerMinute: c.RatePerMinute}), nil
+		}
+		return gp, nil
 	}
 	wireFormat := c.Format
 	baseURL := c.BaseURL

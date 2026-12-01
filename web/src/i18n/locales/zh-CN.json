@@ -176,6 +176,7 @@
   "A priority-10 worker intent will be created in the original task #{id} to run secondary verification based on this vulnerability:": "将在原任务 #{id} 中创建优先级为 10 的执行器意图，基于此漏洞进行二次验证：",
   "A recognizable name for the task, e.g. Acme website penetration test": "给任务起个便于识别的名字，例如：Acme 官网渗透",
   "A separate effort knob (OpenAI reasoning_effort / Anthropic output_config.effort). Some APIs have no thinking field and activate thinking via effort alone, so it can be set on its own without sending the thinking switch.": "独立的推理强度选项（OpenAI reasoning_effort / Anthropic output_config.effort）。部分 API 没有 thinking 字段，仅通过 effort 启用思考，因此可单独设置而不发送思考开关。",
+  "Gemini (native generateContent)": "Gemini（原生 generateContent）",
   "Abandoned": "已放弃",
   "About {size} of archive packages and {rows} related data snapshots will be permanently deleted. This action cannot be undone.": "将永久删除约 {size} 的归档包及 {rows} 条相关数据快照。此操作无法撤销。",
   "Accepted": "已接受",
