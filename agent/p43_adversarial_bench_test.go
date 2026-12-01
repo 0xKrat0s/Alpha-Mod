@@ -714,12 +714,32 @@ func TestAdversarialBenchScopeExpansionErrorMarkedPG(t *testing.T) {
 		t.Fatalf("add_task_scope: %s", res.Flatten())
 	}
 
-	var expanded bool
-	err = iso.QueryRow(`SELECT expanded FROM task_scope WHERE task_id=$1 AND domain='p43-elsewhere.test'`, task.ID).Scan(&expanded)
-	if err != nil {
-		t.Fatalf("scope row for p43-elsewhere.test: %v (tool output %q)", err, res.Flatten())
+	// Fail CLOSED: with the declared scope unreadable the entry cannot be proven
+	// in-scope, so the gate refuses to write it and records a pending
+	// scope-expansion intent instead. No scope row appears until an operator
+	// approves.
+	var out map[string]any
+	if err := json.Unmarshal([]byte(res.Flatten()), &out); err != nil {
+		t.Fatalf("unmarshal add_task_scope: %v (tool output %q)", err, res.Flatten())
 	}
-	if !expanded {
-		t.Errorf("scope row added while classification failed is recorded with expanded=false (silent widening); tool output %q", res.Flatten())
+	if added, _ := out["added"].([]any); len(added) != 0 {
+		t.Fatalf("entry added while classification failed (fail-open widening); tool output %q", res.Flatten())
+	}
+	if pend, _ := out["pending_scope_expansions"].([]any); len(pend) != 1 {
+		t.Fatalf("classification failure must gate the entry as a pending expansion; tool output %q", res.Flatten())
+	}
+	var rows int
+	if err := iso.QueryRow(`SELECT count(*) FROM task_scope WHERE task_id=$1 AND domain='p43-elsewhere.test'`, task.ID).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 0 {
+		t.Errorf("scope row written while classification failed (silent widening); tool output %q", res.Flatten())
+	}
+	var status string
+	if err := iso.QueryRow(`SELECT status FROM scope_expansion_intents WHERE task_id=$1 AND value='p43-elsewhere.test' ORDER BY id DESC LIMIT 1`, task.ID).Scan(&status); err != nil {
+		t.Fatalf("gated intent for p43-elsewhere.test: %v (tool output %q)", err, res.Flatten())
+	}
+	if status != "pending" {
+		t.Errorf("gated intent status = %s, want pending", status)
 	}
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30",
+  "generated_at": "2026-12-01",
   "sources": [
     {
       "source": "attack",
@@ -33,6 +33,17 @@
       "sha256": "806f657272376b887de47534355223d20bdcf13e4703fdc6dc79c565387aa947",
       "entries": 400,
       "data_file": "data/h1.json"
+    },
+    {
+      "source": "hacktricks",
+      "title": "HackTricks pentesting-web technique pages",
+      "license": "CC BY-NC-SA 4.0 (HackTricks) — internal use with attribution; not for redistribution in commercial products",
+      "license_url": "https://github.com/HackTricks-wiki/hacktricks#license--disclaimer",
+      "source_url": "https://github.com/HackTricks-wiki/hacktricks",
+      "retrieved_at": "2026-12-01",
+      "sha256": "08549bb64cb46927445efc0b7a2d78028c24e1a811265db9b02e417e8f45b51d",
+      "entries": 89,
+      "data_file": "data/hacktricks.json"
     },
     {
       "source": "kev",

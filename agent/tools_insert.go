@@ -140,7 +140,8 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 		"Register newly discovered assets in bulk; multiple types can be mixed in one call (see the type enum).\n"+
 			"Required fields per type: root_domain→domain; ip→ip (must be IPv4/IPv6, not a hostname); subdomain→domain; app→app_name; service(HTTP)→url; service(non-HTTP)→service_name+port (at least one of ip/domain); endpoint→url+method. See each field's own description for the rest.\n"+
 			"auth/technologies/params are append-merged, not overwritten.\n"+
-			"Returns: {results:[{index,id,type}], errors:[{index,error}]}",
+			"Scope rule: an asset outside this task's declared scope is NOT registered and must not be probed or pivoted to; the gate records a scope-expansion intent for the operator and the item comes back as an error — never retry or rephrase it to slip past the gate.\n"+
+			"Returns: {results:[{index,id,type}], errors:[{index,error}], pending_scope_expansions?:[{index,intent_id,kind,value}]}",
 		obj(map[string]any{
 			// task_id is not exposed to the model: which task a worker belongs to is
 			// authoritatively assigned by the program via SetTaskID (see handler).
@@ -216,7 +217,7 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 				}, "type"),
 			},
 		}, "assets"),
-		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			if t.as == nil {
 				return actool.Errorf("insert_assets is not enabled: AssetStore is not initialized"), nil
 			}
@@ -244,6 +245,7 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 
 			var results []result
 			var errs []errEntry
+			var pending []map[string]any
 
 			// Interception rules = global ∪ task-level block; allow rules = task-level allow.
 			// Fail closed: a rule-load error must not evaluate as an empty set (allow all).
@@ -271,6 +273,39 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 						Error: fmt.Sprintf("asset %s %s; insertion forbidden", assetInputLabel(item), d.Reason),
 					})
 					continue
+				}
+
+				// Scope-expansion gate (hard, in Go): an asset outside the task's
+				// declared scope is NOT registered and NOT auto-scoped — the worker
+				// must not pivot on its own. The discovery is recorded as a
+				// scope-expansion intent riding the operator's approval queue; only
+				// an approval rewrites the scope (db.SettleScopeExpansionByIntercept).
+				// The declared scope that cannot be read fails closed.
+				if taskID > 0 {
+					svcIP := item.ServiceIP
+					if svcIP == "" {
+						svcIP = item.IP
+					}
+					if cand, ok := t.as.CandidateAutoScope(taskID, strings.TrimSpace(item.Type), item.Domain, item.URL, svcIP); ok {
+						expanded, expErr := t.as.IsScopeExpansion(taskID, cand)
+						if expErr != nil {
+							expanded = true
+						}
+						if expanded {
+							discoveredBy := ""
+							if ri := RunInfoFrom(ctx); ri.IntentID > 0 {
+								discoveredBy = fmt.Sprintf("intent %d", ri.IntentID)
+							}
+							intent, _, gateErr := t.as.CreateScopeExpansionIntent(taskID, cand.Kind, db.ExpansionIntentValue(cand), "insert_assets: "+assetInputLabel(item), discoveredBy)
+							if gateErr != nil {
+								errs = append(errs, errEntry{Index: i, Error: "out-of-scope asset refused; recording the scope-expansion intent failed: " + gateErr.Error()})
+								continue
+							}
+							pending = append(pending, map[string]any{"index": i, "intent_id": intent.ID, "kind": cand.Kind, "value": db.ExpansionIntentValue(cand)})
+							errs = append(errs, errEntry{Index: i, Error: fmt.Sprintf("out-of-scope asset refused: %s (%s) is outside the declared scope; it was NOT registered. Recorded as scope-expansion intent #%d, pending operator approval on the interception approvals page. Do not pivot to it or work around the gate; continue within the declared scope.", db.ExpansionIntentValue(cand), assetInputLabel(item), intent.ID)})
+							continue
+						}
+					}
 				}
 
 				typ := strings.TrimSpace(item.Type)
@@ -398,10 +433,14 @@ func (t *ToolSet) insertAssets() actool.CoreTool {
 				}
 			}
 
-			return jsonResult(map[string]any{
+			out := map[string]any{
 				"results": results,
 				"errors":  errs,
-			})
+			}
+			if len(pending) > 0 {
+				out["pending_scope_expansions"] = pending
+			}
+			return jsonResult(out)
 		},
 	)
 }
@@ -470,7 +509,8 @@ func (t *ToolSet) addTaskScope() actool.CoreTool {
 		"add_task_scope",
 		"Add test scope to [this task] — "+taskScopeLabel+": it is the denominator of asset test coverage; nothing blocks a tool call outside it.\n"+
 			"Supported kinds: company (all assets under the company) / root_domain (a whole root domain, including all subdomains) / subdomain (a single precise subdomain) / ip / cidr / icp / keyword.\n"+
-			"Note: hosts a worker touches one by one are [automatically] added to the scope by the system (precise subdomains), but they count toward coverage and list_untested_assets only under a declared domain or IP root (a root_domain/subdomain/ip/cidr goal target or scope added here or manually; a company/icp/keyword entry is not such a root); this tool is for [deliberate widening] — pulling in a whole root domain / whole company, or adding a specific subdomain/IP.\n"+
+			"Note: hosts a worker touches one by one are [automatically] added to the scope by the system (precise subdomains) — unless they lie outside the declared scope: the scope-expansion gate then refuses them and records an operator approval instead. Entries here count toward coverage and list_untested_assets only under a declared domain or IP root (a root_domain/subdomain/ip/cidr goal target or scope added here or manually; a company/icp/keyword entry is not such a root).\n"+
+			"Hard gate: this tool is for [deliberate widening] — pulling in a whole root domain / whole company, or adding a specific subdomain/IP — but a widening entry is a REQUEST, not a write: anything not covered by the declared scope is recorded as a scope-expansion intent and waits for the operator's decision on the interception approvals page (the result marks it pending_approval). Never retry or rephrase a pending entry to slip it in; keep working inside the declared scope and mention the pending request in your write-back.\n"+
 			"value: for company pass the company name or id (the company must already exist); for root_domain/subdomain pass a domain; for ip/cidr pass an IP or range; for icp/keyword pass an ICP number or company keyword.\n"+
 			"Always give reason explaining the basis (auditable). Use the entries array for multiple entries.",
 		obj(map[string]any{
@@ -479,7 +519,7 @@ func (t *ToolSet) addTaskScope() actool.CoreTool {
 			"value":   str("[single] company name or id / domain / IP / CIDR / ICP / keyword"),
 			"reason":  str("basis for adding (for audit); required"),
 		}),
-		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			if t.as == nil {
 				return actool.Errorf("add_task_scope is not enabled: AssetStore is not initialized"), nil
 			}
@@ -500,12 +540,26 @@ func (t *ToolSet) addTaskScope() actool.CoreTool {
 			if len(items) == 0 {
 				items = []scopeEntry{a.scopeEntry}
 			}
+			discoveredBy := "planner"
+			if ri := RunInfoFrom(ctx); ri.IntentID > 0 {
+				discoveredBy = fmt.Sprintf("intent %d", ri.IntentID)
+			}
 			var added []map[string]any
+			var pendings []map[string]any
 			errs := map[string]string{}
 			for i, e := range items {
-				ts, err := t.as.AddAgentScope(t.taskID, strings.TrimSpace(e.Kind), e.Value, a.Reason, "agent")
+				// Hard gate: an entry that widens the declared scope becomes a
+				// pending scope-expansion intent (operator approval), not a write.
+				ts, intent, pendingApproval, err := t.as.ProposeAgentScope(t.taskID, strings.TrimSpace(e.Kind), e.Value, a.Reason, discoveredBy)
 				if err != nil {
 					errs[strconv.Itoa(i)] = err.Error()
+					continue
+				}
+				if pendingApproval {
+					pendings = append(pendings, map[string]any{
+						"index": i, "intent_id": intent.ID, "kind": intent.Kind, "value": intent.Value,
+						"status": "pending", "note": "waiting for the operator's decision on the interception approvals page",
+					})
 					continue
 				}
 				added = append(added, map[string]any{
@@ -514,6 +568,9 @@ func (t *ToolSet) addTaskScope() actool.CoreTool {
 				})
 			}
 			out := map[string]any{"added": added}
+			if len(pendings) > 0 {
+				out["pending_scope_expansions"] = pendings
+			}
 			if len(errs) > 0 {
 				out["errors"] = errs
 			}
@@ -696,6 +753,10 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// Task credentials (#3): reuse user-declared test accounts, record
 		// self-registered ones so they are not forgotten.
 		t.saveTaskCredential(), t.listTaskCredentials(),
+		// record_access: post-exploitation P0 — record a DISCOVERED access handle
+		// (credential/cookie/token/shell) as a typed, task-linked row. Recording
+		// only: it stores a reference, never the secret, and it enables nothing.
+		t.recordAccess(),
 		// Cross-work review: a worker can also reuse other works' observations to avoid
 		// duplicate work.
 		// search_all_worker_traces: no need to know an intent_id first — fish out matching

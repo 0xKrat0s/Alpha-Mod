@@ -17,10 +17,10 @@ func load(t *testing.T) *Pack {
 func TestLoadSources(t *testing.T) {
 	p := load(t)
 	names := p.SourceNames()
-	if len(names) != 6 {
-		t.Fatalf("sources = %v, want attack, cwe, h1, kev, pat, wstg", names)
+	if len(names) != 7 {
+		t.Fatalf("sources = %v, want attack, cwe, hacktricks, h1, kev, pat, wstg", names)
 	}
-	want := map[string]int{"attack": 600, "wstg": 100, "cwe": 900, "pat": 30, "h1": 100, "kev": 100}
+	want := map[string]int{"attack": 600, "wstg": 100, "cwe": 900, "pat": 30, "h1": 100, "kev": 100, "hacktricks": 50}
 	for _, name := range names {
 		info, ok := p.SourceInfo(name)
 		if !ok {
@@ -126,6 +126,26 @@ func TestBountyIntelSources(t *testing.T) {
 	for _, m := range matches {
 		if !strings.HasPrefix(m.ID, "CVE-") {
 			t.Errorf("kev id %q does not use the CVE id form", m.ID)
+		}
+	}
+	// hacktricks: technique pages use the HT-<kebab-name> id form
+	e, ok = p.Lookup("hacktricks", "HT-CLICKJACKING")
+	if !ok {
+		t.Fatal("HT-CLICKJACKING not found")
+	}
+	if e.URL == "" || e.Description == "" || e.Category == nil {
+		t.Errorf("HT-CLICKJACKING = %+v, want description, url and tags", e)
+	}
+	matches, total, err = p.Search("hacktricks", "sql injection", 5)
+	if err != nil {
+		t.Fatalf("Search hacktricks: %v", err)
+	}
+	if total == 0 || len(matches) == 0 {
+		t.Fatal("no hacktricks matches for sql injection")
+	}
+	for _, m := range matches {
+		if !strings.HasPrefix(m.ID, "HT-") {
+			t.Errorf("hacktricks id %q does not use the HT-<kebab-name> form", m.ID)
 		}
 	}
 }

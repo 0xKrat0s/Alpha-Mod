@@ -230,6 +230,15 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		b := s.agentsForTask(t)
 		return b.pl, b.wk
 	})
+	// No-result stop-loss judge (tier3 3.2): a one-shot call on the task's
+	// planner-role runtime — the same task-router precedence as the planner
+	// itself, but no planning round (the judge cannot emit intents).
+	s.engine.SetStoplossJudge(func(t *Task) (llm.Provider, bool) {
+		if !s.taskRuntimeAvailable(t, "planner") {
+			return nil, false
+		}
+		return s.agentsForTask(t).plannerRuntime, true
+	})
 	// Global readiness (Ready()/llm_configured): a global active LLM provider is
 	// installed. Task-level runnability is separate (ReadyFor → the resolver above).
 	s.engine.SetReadiness(func() bool {

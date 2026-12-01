@@ -176,6 +176,7 @@
   "A priority-10 worker intent will be created in the original task #{id} to run secondary verification based on this vulnerability:": "Bu zafiyete dayalı ikincil doğrulama yapmak için özgün görev #{id} içinde 10 öncelikli bir çalışan niyeti oluşturulacak:",
   "A recognizable name for the task, e.g. Acme website penetration test": "Görev için tanınabilir bir ad, ör. Acme web sitesi sızma testi",
   "A separate effort knob (OpenAI reasoning_effort / Anthropic output_config.effort). Some APIs have no thinking field and activate thinking via effort alone, so it can be set on its own without sending the thinking switch.": "Ayrı bir yoğunluk ayarı (OpenAI reasoning_effort / Anthropic output_config.effort). Bazı API'lerde thinking alanı yoktur ve düşünme yalnızca effort ile etkinleşir; bu nedenle düşünme anahtarı gönderilmeden tek başına ayarlanabilir.",
+  "Gemini (native generateContent)": "Gemini (yerel generateContent)",
   "Abandoned": "Bırakıldı",
   "About {size} of archive packages and {rows} related data snapshots will be permanently deleted. This action cannot be undone.": "Yaklaşık {size} boyutundaki arşiv paketleri ve {rows} ilgili veri anlık görüntüsü kalıcı olarak silinecek. Bu işlem geri alınamaz.",
   "Accepted": "Kabul edildi",

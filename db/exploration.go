@@ -898,6 +898,13 @@ func (s *ExplorationStore) countByKindFiltered(kind, q string) (int, error) {
 	return n, err
 }
 
+// CountByKind counts all nodes of a kind in this exploration (no summary
+// filter). Used by the no-result stop-loss monitor to track graph growth with
+// a cheap COUNT(*) instead of listing payloads.
+func (s *ExplorationStore) CountByKind(kind string) (int, error) {
+	return s.countByKindFiltered(kind, "")
+}
+
 // CountFinishedIntents counts this exploration's intents in a terminal explored
 // state (done/blocked/exhausted) — graph_overview's done_intents_total, so the planner
 // knows recent_done_intents (capped at a recent window) is a truncated view and
