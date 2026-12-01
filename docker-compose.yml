@@ -74,6 +74,9 @@ services:
       ARTEX_TASK_BUDGET_TURNS: ${ARTEX_TASK_BUDGET_TURNS:-}
       ARTEX_INTENT_BUDGET_TOKENS: ${ARTEX_INTENT_BUDGET_TOKENS:-}
       ARTEX_INTENT_BUDGET_TURNS: ${ARTEX_INTENT_BUDGET_TURNS:-}
+      # No-result stop-loss: consecutive no-progress worker runs before the
+      # judge decides whether to finalize the task. Unset = 12; 0 disables.
+      ARTEX_STOPLOSS_TURNS: ${ARTEX_STOPLOSS_TURNS:-}
     ports:
       - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
       - "127.0.0.1:8788:8788"
