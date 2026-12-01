@@ -89,6 +89,14 @@ ARG FFUF_SHA256_ARM64=e2d712615d53da797ee929006e41f2df5a7960a5353133db9c150ddaa2
 ARG DALFOX_VERSION=v3.2.4
 ARG DALFOX_SHA256_AMD64=c11cfd2f8261973f0a2a2a1eba5a147ce77712a29acfa6343f9847fb8bb7eca2
 ARG DALFOX_SHA256_ARM64=fd56b0b7da2d06868cd73b504f41d21314629feffcd5bdc97718db1c9dd2fa70
+# interactsh-client is the OAST/callback half of blind-SSRF confirmation
+# (skills/ssrf-oob). Only the client ships: it registers against
+# ProjectDiscovery's public interactsh servers (oast.pro, oast.live, ...) and
+# polls for callbacks, so no self-hosted server component is needed in the
+# image. MIT license, standalone binary (not linked code).
+ARG INTERACTSH_VERSION=v1.4.1
+ARG INTERACTSH_SHA256_AMD64=1b7e2f1c2f61b36b8d3ce9857f0f338ad7dba47c32274465c77e868bcbc5eeeb
+ARG INTERACTSH_SHA256_ARM64=53cb19b97fa39ffe152903f61ca0359a2a98b413e9d1d78250d604f0f4308579
 ARG SQLMAP_VERSION=1.9.9
 ARG SQLMAP_COMMIT=cceda39208b5aad478de2c3f731df4239d9881f6
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -99,11 +107,13 @@ RUN set -eux; \
       amd64) PD_ARCH=amd64; FFUF_ARCH=amd64; DALFOX_ARCH=x86_64; \
              NUCLEI_SUM="$NUCLEI_SHA256_AMD64"; HTTPX_SUM="$HTTPX_SHA256_AMD64"; \
              SUBFINDER_SUM="$SUBFINDER_SHA256_AMD64"; KATANA_SUM="$KATANA_SHA256_AMD64"; \
-             FFUF_SUM="$FFUF_SHA256_AMD64"; DALFOX_SUM="$DALFOX_SHA256_AMD64" ;; \
+             FFUF_SUM="$FFUF_SHA256_AMD64"; DALFOX_SUM="$DALFOX_SHA256_AMD64"; \
+             INTERACTSH_SUM="$INTERACTSH_SHA256_AMD64" ;; \
       arm64) PD_ARCH=arm64; FFUF_ARCH=arm64; DALFOX_ARCH=aarch64; \
              NUCLEI_SUM="$NUCLEI_SHA256_ARM64"; HTTPX_SUM="$HTTPX_SHA256_ARM64"; \
              SUBFINDER_SUM="$SUBFINDER_SHA256_ARM64"; KATANA_SUM="$KATANA_SHA256_ARM64"; \
-             FFUF_SUM="$FFUF_SHA256_ARM64"; DALFOX_SUM="$DALFOX_SHA256_ARM64" ;; \
+             FFUF_SUM="$FFUF_SHA256_ARM64"; DALFOX_SUM="$DALFOX_SHA256_ARM64"; \
+             INTERACTSH_SUM="$INTERACTSH_SHA256_ARM64" ;; \
       *) echo "unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     mkdir -p /out; \
@@ -130,6 +140,8 @@ RUN set -eux; \
       "ffuf_${FFUF_VERSION#v}_linux_${FFUF_ARCH}.tar.gz" "$FFUF_SUM" ffuf; \
     fetch "$gh/hahwul/dalfox/releases/download/$DALFOX_VERSION" \
       "dalfox-${DALFOX_VERSION}-linux-${DALFOX_ARCH}-musl.tar.gz" "$DALFOX_SUM" dalfox; \
+    fetch "$gh/projectdiscovery/interactsh/releases/download/$INTERACTSH_VERSION" \
+      "interactsh-client_${INTERACTSH_VERSION#v}_linux_${PD_ARCH}.zip" "$INTERACTSH_SUM" interactsh-client; \
     git clone --quiet --depth 1 --branch "$SQLMAP_VERSION" https://github.com/sqlmapproject/sqlmap /opt/sqlmap; \
     commit="$(git -C /opt/sqlmap rev-parse HEAD)"; \
     if [ "$commit" != "$SQLMAP_COMMIT" ]; then echo "sqlmap commit mismatch: want $SQLMAP_COMMIT got $commit" >&2; exit 1; fi; \
@@ -212,6 +224,7 @@ RUN set -eux; \
     ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap; \
     nuclei -version >/dev/null; httpx -version; subfinder -version; katana -version; \
     ffuf -V >/dev/null; dalfox --version >/dev/null; sqlmap --version >/dev/null; \
+    interactsh-client -version; arjun -h >/dev/null; \
     templates="$(nuclei -tl -silent -duc | wc -l)"; \
     echo "nuclei templates visible at build time: $templates"; \
     test "$templates" -gt 10000
@@ -243,6 +256,17 @@ RUN set -eux; \
     bbot --dry-run -t example.com -m wafw00f,paramminer_getparams,lightfuzz,sslcert,gowitness,retirejs --no-color >/tmp/bbot-dry.log 2>&1 || true; \
     ! grep -qE "Installing|ERRR|CRITICAL" /tmp/bbot-dry.log || { cat /tmp/bbot-dry.log; exit 1; }
 
+
+# arjun (skills/param-miner): HTTP hidden-parameter discovery, s0md3v/Arjun,
+# AGPL-3.0 (standalone CLI dependency, not linked code — same reasoning as
+# bbot). Pure-Python, so no arch-dependent extras; own venv to isolate it from
+# the image python, pinned version, no runtime pip (egress allowlists).
+ARG ARJUN_VERSION=2.2.7
+RUN set -eux; \
+    python -m venv /opt/arjun; \
+    /opt/arjun/bin/pip install --no-cache-dir "arjun==${ARJUN_VERSION}"; \
+    ln -s /opt/arjun/bin/arjun /usr/local/bin/arjun; \
+    arjun -h >/dev/null
 
 # Preinstall Playwright MCP and CLI (globally) so no network download is needed at runtime.
 # @playwright/mcp: the seeded browser MCP runs the playwright-mcp binary directly.
