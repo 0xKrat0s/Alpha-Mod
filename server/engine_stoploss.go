@@ -130,7 +130,7 @@ func (e *Engine) observeStopLoss(t *Task, wrote agent.WriteCounts) {
 		}
 	}
 	if w.Observe(findings, facts, coverage) {
-		log.Printf("[stoploss] task %s: %d consecutive no-progress worker runs, requesting the judge", t.ID, w.Turns)
+		log.Printf("[stoploss] task %s: %d consecutive no-progress worker runs, requesting the judge", t.ID, w.TurnsCount())
 		go e.evaluateStopLoss(t.ID)
 	}
 }
@@ -213,7 +213,7 @@ func (e *Engine) evaluateStopLossNow(t *Task) {
 	if w == nil {
 		return
 	}
-	turns := w.Turns
+	turns := w.TurnsCount()
 	prov, ok := e.stopLossJudgeProvider(t)
 	if !ok || prov == nil {
 		log.Printf("[stoploss] task %s: no judge provider, continuing", t.ID)

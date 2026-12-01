@@ -88,16 +88,16 @@ func TestObserveStopLossWindow(t *testing.T) {
 	}
 	e.observeStopLoss(task, agent.WriteCounts{}) // seeds the baseline
 	e.observeStopLoss(task, agent.WriteCounts{}) // the first counting no-progress run
-	if w.Turns != 1 {
-		t.Fatalf("Turns=%d after seeding + one empty run, want 1", w.Turns)
+	if w.TurnsCount() != 1 {
+		t.Fatalf("Turns=%d after seeding + one empty run, want 1", w.TurnsCount())
 	}
 	// a run that wrote back resets the streak (also bumps the facts counter)
 	if _, err := store.AddNode(pgdb.KindFact, map[string]any{"summary": "found the foothold"}, 1, "confirmed", "worker", nil); err != nil {
 		t.Fatal(err)
 	}
 	e.observeStopLoss(task, agent.WriteCounts{Facts: 1})
-	if w.Turns != 0 {
-		t.Fatalf("a write-back must reset the window, Turns=%d", w.Turns)
+	if w.TurnsCount() != 0 {
+		t.Fatalf("a write-back must reset the window, Turns=%d", w.TurnsCount())
 	}
 	// re-stack to the threshold. The first observe after the write-back only
 	// re-seeds the new baseline (facts=1 now), so three MORE empty runs are
@@ -105,23 +105,23 @@ func TestObserveStopLossWindow(t *testing.T) {
 	// fail open — window reset, task NOT settled.
 	e.observeStopLoss(task, agent.WriteCounts{}) // re-seeds the baseline
 	e.observeStopLoss(task, agent.WriteCounts{})
-	if w.Turns != 1 {
-		t.Fatalf("Turns=%d after re-stacking, want 1", w.Turns)
+	if w.TurnsCount() != 1 {
+		t.Fatalf("Turns=%d after re-stacking, want 1", w.TurnsCount())
 	}
 	e.observeStopLoss(task, agent.WriteCounts{})
-	if w.Turns != 2 {
-		t.Fatalf("Turns=%d, want 2", w.Turns)
+	if w.TurnsCount() != 2 {
+		t.Fatalf("Turns=%d, want 2", w.TurnsCount())
 	}
 	e.observeStopLoss(task, agent.WriteCounts{}) // third consecutive → trigger
 	// the evaluation runs on its own goroutine; the task handle is not
 	// registered with the Manager here, so the stale window is dropped —
 	// wait for that instead of racing it.
 	deadline := time.Now().Add(2 * time.Second)
-	for w.Turns != 0 && time.Now().Before(deadline) {
+	for w.TurnsCount() != 0 && time.Now().Before(deadline) {
 		time.Sleep(5 * time.Millisecond)
 	}
-	if w.Turns != 0 {
-		t.Fatalf("the failed evaluation must reset the window, Turns=%d", w.Turns)
+	if w.TurnsCount() != 0 {
+		t.Fatalf("the failed evaluation must reset the window, Turns=%d", w.TurnsCount())
 	}
 	if e.isSettling(task.ID) {
 		t.Fatal("a failed evaluation must not settle the task")

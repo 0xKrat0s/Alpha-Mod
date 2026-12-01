@@ -77,6 +77,17 @@ func (w *StopLossWindow) Observe(findings, facts, coverage int) bool {
 	return w.Turns >= w.Threshold
 }
 
+// TurnsCount returns the current consecutive no-progress count under the
+// window lock (safe for the evaluator goroutine racing the worker path).
+func (w *StopLossWindow) TurnsCount() int {
+	if w == nil {
+		return 0
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.Turns
+}
+
 // StopLossVerdict is the judge's decision.
 type StopLossVerdict struct {
 	StopLoss bool   `json:"stop_loss"`
