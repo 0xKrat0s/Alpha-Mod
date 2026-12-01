@@ -21,6 +21,21 @@ import (
 	"github.com/Autumn-27/artex/intercept"
 )
 
+// allowProxyTestTargets exempts the loopback/private ranges that the
+// proxy-path egress check refuses by default, for tests that proxy to
+// in-process echo servers on 127.0.0.1.
+func allowProxyTestTargets(t *testing.T) {
+	t.Helper()
+	if err := intercept.SetEgressAllowlist([]string{
+		"0.0.0.0/8", "127.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10",
+		"169.254.0.0/16", "172.16.0.0/12", "192.168.0.0/16", "224.0.0.0/4",
+		"240.0.0.0/4", "::1/128", "fc00::/7", "fe80::/10",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(intercept.ResetEgressAllowlist)
+}
+
 func startEchoServer(t *testing.T, network, addr string) (net.Listener, *atomic.Int32) {
 	t.Helper()
 	ln, err := net.Listen(network, addr)
@@ -229,6 +244,7 @@ func TestSOCKS5FlagOffMeansNoListener(t *testing.T) {
 }
 
 func TestSOCKS5HandshakeSuccessAuthAndHalfCloseNoHTTPExchange(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
@@ -535,7 +551,80 @@ func TestSOCKS5DeniedTargetRefusedBeforeDial(t *testing.T) {
 	}
 }
 
+func TestSOCKS5PrivateTargetRefusedBeforeDial(t *testing.T) {
+	prev := egress.CurrentProfile()
+	t.Cleanup(func() { egress.SetProfile(prev) })
+	egress.SetProfile(egress.Profile{Name: "off"})
+
+	echoLn, accepted := startEchoServer(t, "tcp4", "127.0.0.1:0")
+	host, portStr, _ := net.SplitHostPort(echoLn.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+
+	tr, err := Open(t.TempDir(), "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tr.Close()
+
+	// Default wiring: the refused destination is the loopback echo server
+	// itself, so the refusal must land before the dialer runs.
+	proxyAddr, err := tr.StartSOCKS5(SOCKS5Config{Addr: "127.0.0.1:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	c, rep := socks5DialNoAuth(t, proxyAddr, host, port)
+	_ = c.Close()
+	if rep != socks5RepNotAllowed {
+		t.Fatalf("loopback target reply = 0x%02x, want 0x%02x", rep, socks5RepNotAllowed)
+	}
+	if accepted.Load() != 0 {
+		t.Fatalf("upstream accepted %d connections despite the private-range refusal", accepted.Load())
+	}
+	if n, _ := tr.CountRawTCPStreams(""); n != 0 {
+		t.Fatalf("refused connection recorded %d raw streams, want 0", n)
+	}
+}
+
+func TestSOCKS5EgressAllowlistRefusedBeforeDial(t *testing.T) {
+	prev := egress.CurrentProfile()
+	t.Cleanup(func() { egress.SetProfile(prev) })
+	egress.SetProfile(egress.Profile{Name: "off"})
+	allowProxyTestTargets(t) // the loopback listener address itself stays exempt
+	if err := intercept.SetEgressAllowlist([]string{"example.com"}); err != nil {
+		t.Fatal(err)
+	}
+
+	echoLn, accepted := startEchoServer(t, "tcp4", "127.0.0.1:0")
+	host, portStr, _ := net.SplitHostPort(echoLn.Addr().String())
+	port, _ := strconv.Atoi(portStr)
+
+	tr, err := Open(t.TempDir(), "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tr.Close()
+
+	proxyAddr, err := tr.StartSOCKS5(SOCKS5Config{Addr: "127.0.0.1:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A literal outside the allowlist is refused before dialing even though
+	// the private-range refusal would exempt it.
+	c, rep := socks5DialNoAuth(t, proxyAddr, host, port)
+	_ = c.Close()
+	if rep != socks5RepNotAllowed {
+		t.Fatalf("unlisted target reply = 0x%02x, want 0x%02x", rep, socks5RepNotAllowed)
+	}
+	if accepted.Load() != 0 {
+		t.Fatalf("upstream accepted %d connections despite the allowlist refusal", accepted.Load())
+	}
+	_ = port
+}
+
 func TestSOCKS5GovernorRefusalBeforeDial(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	// 1 token burst, very slow refill: 2nd request must wait far longer than PaceTimeout.
@@ -584,6 +673,7 @@ func TestSOCKS5GovernorRefusalBeforeDial(t *testing.T) {
 }
 
 func TestSOCKS5ByteCapsTruncationAndBlobSpill(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
@@ -669,6 +759,7 @@ func TestSOCKS5ByteCapsTruncationAndBlobSpill(t *testing.T) {
 }
 
 func TestSOCKS5IPv4IPv6HostnameAndDNSFailure(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
@@ -766,6 +857,7 @@ func TestSOCKS5IPv4IPv6HostnameAndDNSFailure(t *testing.T) {
 }
 
 func TestSOCKS5ConcurrentStreamsMaxLimitAndIdleTimeout(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
