@@ -9,8 +9,9 @@ on:
 # sum.golang.org, so no GONOSUMDB/GOPRIVATE workaround is needed.
 
 jobs:
+  # runs-on pinned to ubuntu-24.04, not ubuntu-latest: runner-image drift once put a v17 pg client against the postgres:16 service.
   go:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -100,7 +101,7 @@ jobs:
   # day it lands. Once the pinned floor is raised, drop continue-on-error and
   # this becomes a required check.
   go-stable:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     services:
       postgres:
@@ -139,7 +140,7 @@ jobs:
       - run: go test -p 1 ./...
 
   govulncheck:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -151,7 +152,7 @@ jobs:
           go-package: ./...
 
   shell:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       # shellcheck is preinstalled on the ubuntu runners. -S warning: the scripts
@@ -165,7 +166,7 @@ jobs:
       - run: bash
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
@@ -187,7 +188,7 @@ jobs:
       - run: npm run build:static
 
   python:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
