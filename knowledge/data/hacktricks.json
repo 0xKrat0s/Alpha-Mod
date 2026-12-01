@@ -1,0 +1,1144 @@
+{
+  "source": "hacktricks",
+  "title": "HackTricks pentesting-web technique pages",
+  "license": "CC BY-NC-SA 4.0 (HackTricks) — internal use with attribution; not for redistribution in commercial products",
+  "license_url": "https://github.com/HackTricks-wiki/hacktricks#license--disclaimer",
+  "source_url": "https://github.com/HackTricks-wiki/hacktricks",
+  "retrieved_at": "2026-12-01",
+  "sha256": "08549bb64cb46927445efc0b7a2d78028c24e1a811265db9b02e417e8f45b51d",
+  "entries": [
+    {
+      "id": "HT-2FA-BYPASS",
+      "name": "2FA/MFA/OTP Bypass",
+      "category": [
+        "2fa",
+        "mfa",
+        "otp",
+        "bypass"
+      ],
+      "description": "# 2FA/MFA/OTP Bypass\n\n\n## **Enhanced Two-Factor Authentication Bypass Techniques**\n\n### **Direct Endpoint Access**\n\nSee [Proxmox VE](../network-services-pentesting/pentesting-web/proxmox-ve.md#tfa-state-confusion-to-a-full-api-ticket) for a product-specific example of client-selected TFA state.\n\nTry the post-login endpoint directly and verify that the server—not only the UI—requires completion of…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/2fa-bypass.md"
+    },
+    {
+      "id": "HT-403-AND-401-BYPASSES",
+      "name": "403 & 401 Bypasses",
+      "category": [
+        "403",
+        "401",
+        "bypasses",
+        "bypass"
+      ],
+      "description": "# 403 & 401 Bypasses\n\n\n## HTTP Verbs/Methods Fuzzing\n\nTry different methods against the same resource: `GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE, PATCH, INVENTED, HACK`. Only use state-changing methods when the assessment scope permits them.<sup>[[3]](#references)</sup>\n\n- Check the response headers, maybe some information can be given. For example, a **200 response** to **HEAD** wit…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/403-and-401-bypasses.md"
+    },
+    {
+      "id": "HT-ABUSING-HOP-BY-HOP-HEADERS",
+      "name": "Abusing Hop-by-Hop Headers",
+      "category": [
+        "abusing",
+        "hop",
+        "headers"
+      ],
+      "description": "# Abusing Hop-by-Hop Headers\n\n\n---\n\n**This is a summary of the post** [**https://nathandavison.com/blog/abusing-http-hop-by-hop-request-headers**](https://nathandavison.com/blog/abusing-http-hop-by-hop-request-headers)<sup>[[1]](#references)</sup>\n\nHop-by-hop fields apply only to one transport connection and must not be forwarded by a proxy. In HTTP/1.1, `Connection` names any additional fields t…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/abusing-hop-by-hop-headers.md"
+    },
+    {
+      "id": "HT-ACCOUNT-TAKEOVER",
+      "name": "Account Takeover",
+      "category": [
+        "account",
+        "takeover",
+        "account takeover"
+      ],
+      "description": "# Account Takeover\n\n\n## **Authorization Issue**\n\nThe email of an account should be attempted to be changed, and the confirmation process **must be examined**. If found to be **weak**, the email should be changed to that of the intended victim and then confirmed.<sup>[[2]](#references)</sup>\n\n## **Unicode Normalization Issue**\n\n1. The account of the intended victim `victim@gmail.com`\n2. An account…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/account-takeover.md"
+    },
+    {
+      "id": "HT-APPLICATION-LAYER-DOS",
+      "name": "Application-Layer DoS (Unrestricted Resource Consumption)",
+      "category": [
+        "application",
+        "layer",
+        "dos",
+        "unrestricted",
+        "resource",
+        "consumption"
+      ],
+      "description": "# Application-Layer DoS (Unrestricted Resource Consumption)\n\n\nApplication-layer resource exhaustion occurs when **cheap requests make the server do disproportionate work** or trigger paid third-party actions. Repeated requests can then slow the service or produce a large bill. OWASP classifies this as API4:2023 (Unrestricted Resource Consumption) and notes that crafted requests with parameters th…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/application-layer-dos.md"
+    },
+    {
+      "id": "HT-BROWSER-EXTENSION-PENTESTING-METHODOLOGY",
+      "name": "Browser Extension Pentesting Methodology",
+      "category": [
+        "browser",
+        "extension"
+      ],
+      "description": "# Browser Extension Pentesting Methodology\n\n\n## Basic Information\n\nBrowser extensions are written in JavaScript and loaded by the browser in the background. It has its [DOM](https://www.w3schools.com/js/js_htmldom.asp) but can interact with other sites' DOMs. This means that it may compromise other sites' confidentiality, integrity, and availability (CIA).<sup>[[1]](#references)</sup>\n\n## Main Co…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/browser-extension-pentesting-methodology"
+    },
+    {
+      "id": "HT-BURP-SUITE",
+      "name": "Burp Suite",
+      "category": [
+        "burp",
+        "suite"
+      ],
+      "description": "# Burp Suite\n\n\n## Intruder payload types\n\nBurp Intruder includes the following built-in payload generators and transformations:<sup>[[1]](#references)</sup>\n\n- **Simple list:** Use a configured list of strings as payloads.\n- **Runtime file:** Read one payload per line at runtime. This is useful for large lists because Burp does not load the entire file into memory.\n- **Case modification:** Genera…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/burp-suite.md"
+    },
+    {
+      "id": "HT-BUSINESS-LOGIC-VULNERABILITIES",
+      "name": "Business Logic Vulnerabilities",
+      "category": [
+        "business",
+        "logic",
+        "vulnerabilities"
+      ],
+      "description": "# Business Logic Vulnerabilities\n\n\nA business logic vulnerability is a flaw in the **rules** of the application, not in how it parses input. Every request can be well formed and free of injection, and the attacker still gets a result the designers did not want. Most logic flaws have their own page in HackTricks (see [Related pages](#related-pages)). This page covers automation of sensitive busine…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/business-logic-vulnerabilities.md"
+    },
+    {
+      "id": "HT-BYPASS-PAYMENT-PROCESS",
+      "name": "Bypass Payment Process",
+      "category": [
+        "bypass",
+        "payment",
+        "process"
+      ],
+      "description": "# Bypass Payment Process\n\n\n## Payment Bypass Techniques\n\n### Request Interception\n\nMap the complete transaction state machine—cart, checkout session, payment-provider redirect, webhook/callback, order fulfillment, refund, and cancellation—and intercept every request in an authorized test account. The application must derive the paid amount, currency, order, and final status from trusted server-si…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/bypass-payment-process.md"
+    },
+    {
+      "id": "HT-CACHE-DECEPTION",
+      "name": "Cache Poisoning and Cache Deception",
+      "category": [
+        "cache",
+        "poisoning",
+        "deception",
+        "cache poisoning",
+        "cache deception"
+      ],
+      "description": "# Cache Poisoning and Cache Deception\n\n\n## The difference\n\n> **What is the difference between web cache poisoning and web cache deception?**\n>\n> - In **web cache poisoning**, the attacker causes the application to store some malicious content in the cache, and this content is served from the cache to other application users.\n> - In **web cache deception**, the attacker causes the application to s…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/cache-deception"
+    },
+    {
+      "id": "HT-CAPTCHA-BYPASS",
+      "name": "Captcha Bypass",
+      "category": [
+        "captcha",
+        "bypass"
+      ],
+      "description": "# Captcha Bypass\n\n\n## CAPTCHA bypass testing\n\nDuring an authorized assessment, test whether the **server** actually binds a CAPTCHA solution to the intended action, session, challenge, and expiry. A CAPTCHA is a rate-abuse control, not a replacement for authorization, throttling, or account lockout.<sup>[[1]](#references)</sup>\n\n1. **Parameter Manipulation**:\n   - **Omit the Captcha Parameter**:…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/captcha-bypass.md"
+    },
+    {
+      "id": "HT-CLICKJACKING",
+      "name": "Clickjacking",
+      "category": [
+        "clickjacking"
+      ],
+      "description": "# Clickjacking\n\n\n## What is Clickjacking\n\nIn a clickjacking attack, a **user** is **tricked** into **clicking** an **element** on a webpage that is either **invisible** or disguised as a different element. This manipulation can lead to unintended consequences for the user, such as the downloading of malware, redirection to malicious web pages, provision of credentials or sensitive information, mo…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/clickjacking.md"
+    },
+    {
+      "id": "HT-CLIENT-SIDE-PATH-TRAVERSAL",
+      "name": "Client Side Path Traversal",
+      "category": [
+        "client",
+        "side",
+        "path",
+        "traversal",
+        "path traversal"
+      ],
+      "description": "# Client Side Path Traversal\n\n\n## Basic Information\n\nA client-side path traversal (CSPT), also called **on-site request forgery (OSRF)**, occurs when attacker-controlled data is inserted into a URL path used by client-side code. By injecting dot segments such as `../`, an attacker can make the victim's browser send an authenticated request to a different path on the same origin. The request may c…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/client-side-path-traversal.md"
+    },
+    {
+      "id": "HT-CLIENT-SIDE-TEMPLATE-INJECTION-CSTI",
+      "name": "Client Side Template Injection (CSTI)",
+      "category": [
+        "client",
+        "side",
+        "template",
+        "injection",
+        "csti",
+        "template injection"
+      ],
+      "description": "# Client Side Template Injection (CSTI)\n\n\n## Summary\n\nIt is like a [**Server Side Template Injection**](ssti-server-side-template-injection/index.html) but in the **client**. The **SSTI** can allow you to **execute code** on the remote server, the **CSTI** could allow you to **execute arbitrary JavaScript** code in the victim's browser.\n\n**Testing** for this vulnerability is very **similar** as i…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/client-side-template-injection-csti.md"
+    },
+    {
+      "id": "HT-COMMAND-INJECTION",
+      "name": "Command Injection",
+      "category": [
+        "command",
+        "injection",
+        "command injection"
+      ],
+      "description": "# Command Injection\n\n\n## What Is Command Injection?\n\nA **command injection** permits the execution of arbitrary operating system commands by an attacker on the server hosting an application. As a result, the application and all its data can be fully compromised. The execution of these commands typically allows the attacker to gain unauthorized access or control over the application's environment…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/command-injection.md"
+    },
+    {
+      "id": "HT-COMMONS-TEXT-STRING-INTERPOLATION",
+      "name": "Apache Commons Text String Interpolation Injection",
+      "category": [
+        "apache",
+        "commons",
+        "text",
+        "string",
+        "interpolation",
+        "injection"
+      ],
+      "description": "# Apache Commons Text String Interpolation Injection\n\n\nLog4j is not the only Java library that expands `${prefix:name}` inside strings. Apache Commons Text `StringSubstitutor.createInterpolator()` resolves lookups the same way: the prefix selects a `StringLookup` and the rest of the key is passed to it.<sup>[[1]](#references)[[2]](#references)</sup> If user input reaches `createInterpolator().rep…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/commons-text-string-interpolation.md"
+    },
+    {
+      "id": "HT-CONTENT-SECURITY-POLICY-CSP-BYPASS",
+      "name": "Content Security Policy (CSP) Bypass",
+      "category": [
+        "content",
+        "security",
+        "policy",
+        "csp",
+        "bypass"
+      ],
+      "description": "# Content Security Policy (CSP) Bypass\n\n\n## What is CSP\n\nContent Security Policy (CSP) is recognized as a browser technology, primarily aimed at **shielding against attacks such as cross-site scripting (XSS)**. It functions by defining and detailing paths and sources from which resources can be securely loaded by the browser. These resources encompass a range of elements such as images, frames, a…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/content-security-policy-csp-bypass"
+    },
+    {
+      "id": "HT-CONTENT-SPOOFING-TEXT-INJECTION",
+      "name": "Content Spoofing (Text and HTML Injection)",
+      "category": [
+        "content",
+        "spoofing",
+        "text",
+        "html",
+        "injection"
+      ],
+      "description": "# Content Spoofing (Text and HTML Injection)\n\n\n## What is content spoofing\n\n**Content spoofing** (also called content injection, arbitrary text injection or virtual defacement) happens when an attacker can make a trusted site show content chosen by the attacker. The victim sees the message on the real domain, so they trust it. It is mainly a **phishing and social-engineering** primitive.<sup>[[1]…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/content-spoofing-text-injection.md"
+    },
+    {
+      "id": "HT-CORS-BYPASS",
+      "name": "CORS - Misconfigurations & Bypass",
+      "category": [
+        "cors",
+        "misconfigurations",
+        "bypass"
+      ],
+      "description": "# CORS - Misconfigurations & Bypass\n\n\n\n## What is CORS?\n\nCross-Origin Resource Sharing (CORS) standard **enables servers to define who can access their assets** and **which HTTP request methods are permitted** from external sources.<sup>[[5]](#references)</sup>\n\nA **same-origin** policy mandates that a **server requesting** a resource and the server hosting the **resource** share the same protoco…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/cors-bypass.md"
+    },
+    {
+      "id": "HT-CRLF-0D-0A",
+      "name": "CRLF (%0D%0A) Injection",
+      "category": [
+        "crlf",
+        "injection"
+      ],
+      "description": "# CRLF (%0D%0A) Injection\n\n\n### CRLF\n\nCarriage Return (CR) and Line Feed (LF), collectively known as CRLF, are special character sequences used in the HTTP protocol to denote the end of a line or the start of a new one. Web servers and browsers use CRLF to distinguish between HTTP headers and the body of a response. These characters are universally employed in HTTP/1.1 communications across vario…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/crlf-0d-0a.md"
+    },
+    {
+      "id": "HT-CSRF-CROSS-SITE-REQUEST-FORGERY",
+      "name": "CSRF (Cross Site Request Forgery)",
+      "category": [
+        "csrf",
+        "cross",
+        "site",
+        "request",
+        "forgery"
+      ],
+      "description": "# CSRF (Cross Site Request Forgery)\n\n\n## Cross-Site Request Forgery (CSRF) Explained\n\n**Cross-Site Request Forgery (CSRF)** lets an attacker trigger actions through a victim's authenticated browser session. The victim visits attacker-controlled content, which causes requests through JavaScript, forms, images, or other browser primitives while the browser supplies ambient credentials.<sup>[[1]](#r…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/csrf-cross-site-request-forgery.md"
+    },
+    {
+      "id": "HT-DANGLING-MARKUP-HTML-SCRIPTLESS-INJECTION",
+      "name": "Dangling Markup - HTML scriptless injection",
+      "category": [
+        "dangling",
+        "markup",
+        "html",
+        "scriptless",
+        "injection"
+      ],
+      "description": "# Dangling Markup - HTML scriptless injection\n\n\n## Summary\n\nThis technique can extract information from a user's page when **HTML injection** is possible but direct [**XSS**](../xss-cross-site-scripting/index.html) is not. It is useful when a **secret appears in clear text** later in the HTML or when injected markup can disrupt an existing script workflow.<sup>[[1]](#references)</sup><sup>[[2]](#…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/dangling-markup-html-scriptless-injection"
+    },
+    {
+      "id": "HT-DAPPS-DECENTRALIZEDAPPLICATIONS",
+      "name": "DApps - Decentralized Applications",
+      "category": [
+        "dapps",
+        "decentralized",
+        "applications",
+        "decentralizedapplications"
+      ],
+      "description": "# DApps - Decentralized Applications\n\n\n## What is a DApp?\n\nA decentralized application (DApp) places some application state or execution in smart contracts or another peer-to-peer protocol. Many production DApps are hybrid systems with a normal web frontend, RPC provider, indexer, and centralized API around the on-chain component; “decentralized” therefore describes an architectural property, not…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/dapps-DecentralizedApplications.md"
+    },
+    {
+      "id": "HT-DEPENDENCY-CONFUSION",
+      "name": "Dependency Confusion",
+      "category": [
+        "dependency",
+        "confusion"
+      ],
+      "description": "# Dependency Confusion\n\n\n\n## Basic Information\n\nDependency Confusion (a.k.a. substitution attacks) happens when a package manager resolves a dependency name from an unintended, less-trusted registry/source (usually a public registry) instead of the intended private/internal one. This typically leads to the installation of an attacker-controlled package.\n\nCommon root causes:\n- Typosquatting/misspe…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/dependency-confusion.md"
+    },
+    {
+      "id": "HT-DESERIALIZATION",
+      "name": "Deserialization",
+      "category": [
+        "deserialization"
+      ],
+      "description": "# Deserialization\n\n\n## Basic Information\n\n**Serialization** is understood as the method of converting an object into a format that can be preserved, with the intent of either storing the object or transmitting it as part of a communication process. This technique is commonly employed to ensure that the object can be recreated at a later time, maintaining its structure and state.\n\n**Deserializatio…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/deserialization"
+    },
+    {
+      "id": "HT-DOMAIN-SUBDOMAIN-TAKEOVER",
+      "name": "Domain/Subdomain takeover",
+      "category": [
+        "domain",
+        "subdomain",
+        "takeover",
+        "subdomain takeover"
+      ],
+      "description": "# Domain/Subdomain takeover\n\n\n\n## Domain takeover\n\nIf an in-scope service still depends on a domain whose registration has expired, an authorized tester may be able to register it and demonstrate a **domain takeover**. The impact increases when applications send the domain sensitive data in URL parameters, redirects, or the `Referer` header.<sup>[[1]](#references)</sup>\n\n### Subdomain takeover\n\nA…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/domain-subdomain-takeover.md"
+    },
+    {
+      "id": "HT-EMAIL-INJECTIONS",
+      "name": "Email Injections",
+      "category": [
+        "email",
+        "injections",
+        "injection"
+      ],
+      "description": "# Email Injections\n\n\n## Inject in sent e-mail\n\n### Inject Cc and Bcc after sender argument\n\n```\nFrom:sender@domain.com%0ACc:recipient@domain.co,%0ABcc:recipient1@domain.com\n```\n\nThe message will be sent to the recipient and recipient1 accounts.<sup>[[1]](#references)</sup>\n\n### Inject argument\n\n```\nFrom:sender@domain.com%0ATo:attacker@domain.com\n```\n\nThe message will be sent to the original recip…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/email-injections.md"
+    },
+    {
+      "id": "HT-FILE-INCLUSION",
+      "name": "File Inclusion and Path Traversal",
+      "category": [
+        "file",
+        "inclusion",
+        "path",
+        "traversal",
+        "path traversal",
+        "file inclusion"
+      ],
+      "description": "# File Inclusion and Path Traversal\n\n\n{{#ref}}\n../../network-services-pentesting/pentesting-web/adobe-coldfusion.md\n{{#endref}}\n\n{{#ref}}\n../../generic-methodologies-and-resources/pentesting-network/dds-rtps-security.md\n{{#endref}}\n\n## File Inclusion\n\n**Remote File Inclusion (RFI):** The application loads a file from a remote server. If the included resource is interpreted as code, an attacker ca…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/file-inclusion"
+    },
+    {
+      "id": "HT-FILE-UPLOAD",
+      "name": "File Upload",
+      "category": [
+        "file",
+        "upload",
+        "file upload"
+      ],
+      "description": "# File Upload\n\n\n{{#ref}}\n../../network-services-pentesting/pentesting-web/adobe-coldfusion.md\n{{#endref}}\n\n## File Upload General Methodology\n\nOther useful extensions:\n\n- **PHP**: _.php_, _.php2_, _.php3_, ._php4_, ._php5_, ._php6_, ._php7_, .phps, ._pht_, ._phtm, .phtml_, ._pgif_, _.shtml, .htaccess, .phar, .inc, .hphp, .ctp, .module_\n  - **Working in PHPv8**: _.php_, _.php4_, _.php5_, _.phtml_,…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/file-upload"
+    },
+    {
+      "id": "HT-FIREBASE-REALTIME-DATABASE",
+      "name": "Firebase Database",
+      "category": [
+        "firebase",
+        "database",
+        "realtime"
+      ],
+      "description": "# Firebase Database\n\n\n## What is Firebase\n\nFirebase is a backend-as-a-service platform commonly used by mobile and web applications. Its Realtime Database is a cloud-hosted NoSQL database that stores data as JSON and synchronizes changes with connected clients. Applications commonly access it through mobile and web SDKs or its REST interface, while Firebase Security Rules determine which reads an…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/firebase-realtime-database.md"
+    },
+    {
+      "id": "HT-FORMULA-CSV-DOC-LATEX-GHOSTSCRIPT-INJECTION",
+      "name": "Formula/CSV/Doc/LaTeX/GhostScript Injection",
+      "category": [
+        "formula",
+        "csv",
+        "doc",
+        "latex",
+        "ghostscript",
+        "injection"
+      ],
+      "description": "# Formula/CSV/Doc/LaTeX/GhostScript Injection\n\n\n## Formula Injection\n\n### Info\n\nIf your **input** is being **reflected** inside **CSV file**s (or any other file that is probably going to be opened by **Excel**), you maybe able to put Excel **formulas** that will be **executed** when the user **opens the file** or when the user **clicks on some link** inside the excel sheet.\n\n> [!CAUTION]\n> Nowada…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/formula-csv-doc-latex-ghostscript-injection.md"
+    },
+    {
+      "id": "HT-GRAPHQL",
+      "name": "GraphQL",
+      "category": [
+        "graphql"
+      ],
+      "description": "# GraphQL\n\n\n## Introduction\n\nGraphQL is **highlighted** as an **efficient alternative** to REST API, offering a simplified approach for querying data from the backend. In contrast to REST, which often necessitates numerous requests across varied endpoints to gather data, GraphQL enables the fetching of all required information through a **single request**. This streamlining significantly **benefi…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/graphql.md"
+    },
+    {
+      "id": "HT-GRPC-WEB-PENTEST",
+      "name": "Pentesting gRPC-Web",
+      "category": [
+        "grpc",
+        "pentest"
+      ],
+      "description": "# Pentesting gRPC-Web\n\n\n## Quick protocol recap and attack surface\n\n- Transport: gRPC‑Web speaks a browser‑compatible variant of gRPC over HTTP/1.1 or HTTP/2 via a proxy (Envoy/APISIX/grpcwebproxy/etc.). Only unary and server‑streaming calls are supported.\n- Content-Types you will see:\n  - application/grpc-web (binary framing)\n  - application/grpc-web-text (base64-encoded framing for HTTP/1.1 str…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/grpc-web-pentest.md"
+    },
+    {
+      "id": "HT-H2C-SMUGGLING",
+      "name": "Upgrade Header Smuggling",
+      "category": [
+        "upgrade",
+        "header",
+        "smuggling",
+        "h2c"
+      ],
+      "description": "# Upgrade Header Smuggling\n\n\n### H2C Smuggling <a href=\"#h2c-smuggling\" id=\"h2c-smuggling\"></a>\n\n#### HTTP/2 Over Cleartext (H2C) <a href=\"#http2-over-cleartext-h2c\" id=\"http2-over-cleartext-h2c\"></a>\n\nH2C, or **HTTP/2 over cleartext**, can be negotiated by upgrading an HTTP/1.1 connection to the HTTP/2 binary protocol. Both HTTP/1.1 and HTTP/2 can use persistent connections; the security-relevan…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/h2c-smuggling.md"
+    },
+    {
+      "id": "HT-HACKING-JWT-JSON-WEB-TOKENS",
+      "name": "JWT Vulnerabilities (JSON Web Tokens)",
+      "category": [
+        "jwt",
+        "vulnerabilities",
+        "json",
+        "tokens",
+        "hacking"
+      ],
+      "description": "# JWT Vulnerabilities (JSON Web Tokens)\n\n\nPart of this page is based on the [**jwt_tool attack methodology**](https://github.com/ticarpi/jwt_tool/wiki/Attack-Methodology).<sup>[[3]](#references)</sup> The same author maintains [**jwt_tool**](https://github.com/ticarpi/jwt_tool) for JWT assessment.\n\n### **Quick Wins**\n\nRun [**jwt_tool**](https://github.com/ticarpi/jwt_tool) with mode `All Tests!`…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/hacking-jwt-json-web-tokens.md"
+    },
+    {
+      "id": "HT-HACKING-WITH-COOKIES",
+      "name": "Cookies Hacking",
+      "category": [
+        "cookies",
+        "hacking"
+      ],
+      "description": "# Cookies Hacking\n\n\n## Cookie Attributes\n\nCookies come with several attributes that control their behavior in the user's browser. Here’s a rundown of these attributes in a more passive voice:\n\n### Expires and Max-Age\n\nThe expiry date of a cookie is determined by the `Expires` attribute. Conversely, the `Max-age` attribute defines the time in seconds until a cookie is deleted. **Opt for `Max-age`…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/hacking-with-cookies"
+    },
+    {
+      "id": "HT-HTTP-CONNECTION-CONTAMINATION",
+      "name": "HTTP Connection Contamination",
+      "category": [
+        "http",
+        "connection",
+        "contamination"
+      ],
+      "description": "# HTTP Connection Contamination\n\n\nThis page summarizes James Kettle's research on HTTP connection contamination.<sup>[[1]](#references)</sup>\n\nWeb browsers can reuse one HTTP/2 connection for different origins through **connection coalescing** when the origins resolve compatibly and the TLS certificate is valid for them. This conflicts with **first-request routing** in a reverse proxy, where the…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/http-connection-contamination.md"
+    },
+    {
+      "id": "HT-HTTP-CONNECTION-REQUEST-SMUGGLING",
+      "name": "HTTP Connection Request Smuggling",
+      "category": [
+        "http",
+        "connection",
+        "request",
+        "smuggling",
+        "request smuggling"
+      ],
+      "description": "# HTTP Connection Request Smuggling\n\n\n**HTTP connection request smuggling** is a **connection-state / routing** problem rather than a classic CL.TE/TE.CL parser discrepancy. The bug appears when a front-end decides **where a connection is allowed to go only once**, then silently reuses that same TCP/TLS connection for later requests with a different `Host` or `:authority`.<sup>[[1]](#references)[…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/http-connection-request-smuggling.md"
+    },
+    {
+      "id": "HT-HTTP-REQUEST-SMUGGLING",
+      "name": "HTTP Request Smuggling / HTTP Desync Attack",
+      "category": [
+        "http",
+        "request",
+        "smuggling",
+        "desync",
+        "attack",
+        "request smuggling"
+      ],
+      "description": "# HTTP Request Smuggling / HTTP Desync Attack\n\n\n\n## What is\n\nThis vulnerability occurs when a **desynchronization** between a **front-end proxy** and a **back-end server** lets an attacker send an HTTP message that the front end interprets as **one request** but the back end interprets as **two requests**. The injected bytes can then alter how the back end processes the next user's request.<sup>[…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/http-request-smuggling"
+    },
+    {
+      "id": "HT-HTTP-RESPONSE-SMUGGLING-DESYNC",
+      "name": "HTTP Response Smuggling / Desync",
+      "category": [
+        "http",
+        "response",
+        "smuggling",
+        "desync"
+      ],
+      "description": "# HTTP Response Smuggling / Desync\n\n\n**The technique of this post was taken from the video:** [**https://www.youtube.com/watch?v=suxDcYViwao\\&t=1343s**](https://www.youtube.com/watch?v=suxDcYViwao&t=1343s)<sup>[[3]](#references)[[4]](#references)</sup>\n\n## HTTP Request Queue Desynchronisation\n\nFirst of all, this technique **abuses a HTTP Request Smuggling vulnerability**, so you need to know what…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/http-response-smuggling-desync.md"
+    },
+    {
+      "id": "HT-HTTP2-PROTOCOL-DOS",
+      "name": "HTTP/2 Protocol-Level DoS (CONTINUATION Flood, MadeYouReset)",
+      "category": [
+        "http",
+        "protocol",
+        "level",
+        "dos",
+        "continuation",
+        "flood",
+        "madeyoureset",
+        "http2"
+      ],
+      "description": "# HTTP/2 Protocol-Level DoS (CONTINUATION Flood, MadeYouReset)\n\n\n## Basic Information\n\nHTTP/2 multiplexes many requests over one TCP connection. Each request is a **stream**, and everything travels as binary frames (`HEADERS`, `CONTINUATION`, `DATA`, `RST_STREAM`, `WINDOW_UPDATE`, `PRIORITY`, `SETTINGS`, `GOAWAY`...). The attacks on this page do not need an application bug. They abuse how an HTTP…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/http2-protocol-dos.md"
+    },
+    {
+      "id": "HT-IDOR",
+      "name": "IDOR (Insecure Direct Object Reference)",
+      "category": [
+        "idor",
+        "insecure",
+        "direct",
+        "object",
+        "reference"
+      ],
+      "description": "# IDOR (Insecure Direct Object Reference)\n\n\nIDOR (Insecure Direct Object Reference) / Broken Object Level Authorization (BOLA) appears when a web or API endpoint discloses or accepts a user–controllable identifier that is used **directly** to access an internal object **without verifying that the caller is authorized** to access/modify that object.  \nSuccessful exploitation normally allows horizo…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/idor.md"
+    },
+    {
+      "id": "HT-IFRAME-TRAPS",
+      "name": "Iframe Traps",
+      "category": [
+        "iframe",
+        "traps"
+      ],
+      "description": "# Iframe Traps\n\n\n## Basic Information\n\nThis technique abuses **same-origin XSS** to keep code execution alive while the victim keeps browsing the application. The classic write-ups were published by TrustedSec [here](https://trustedsec.com/blog/persisting-xss-with-iframe-traps) and [here](https://trustedsec.com/blog/js-tap-weaponizing-javascript-for-red-teams).<sup>[[1]](#references)[[2]](#refere…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/iframe-traps.md"
+    },
+    {
+      "id": "HT-JSON-XML-YAML-HACKING",
+      "name": "JSON, XML, and YAML Hacking and Issues",
+      "category": [
+        "json",
+        "xml",
+        "yaml",
+        "hacking",
+        "issues"
+      ],
+      "description": "# JSON, XML, and YAML Hacking and Issues\n\n\n## Go JSON Decoder\n\nThe following Go parser behaviors can create security problems when different components interpret the same input differently. They were analyzed in [this Trail of Bits post](https://blog.trailofbits.com/2025/06/17/unexpected-security-footguns-in-gos-parsers/), and the Go documentation explicitly records several `encoding/json` intero…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/json-xml-yaml-hacking.md"
+    },
+    {
+      "id": "HT-LDAP-INJECTION",
+      "name": "LDAP Injection",
+      "category": [
+        "ldap",
+        "injection"
+      ],
+      "description": "# LDAP Injection\n\n\n## LDAP Injection\n\n### **LDAP**\n\n**If you want to know what is LDAP access the following page:**\n\n{{#ref}}\n../network-services-pentesting/pentesting-ldap.md\n{{#endref}}\n\n**LDAP Injection** is an attack targeting web applications that construct LDAP statements from user input. It occurs when the application **fails to properly sanitize** input, allowing attackers to **manipulate…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/ldap-injection.md"
+    },
+    {
+      "id": "HT-LOGIN-BYPASS",
+      "name": "Login Bypass",
+      "category": [
+        "login",
+        "bypass"
+      ],
+      "description": "# Login Bypass\n\n\n## **Bypass regular login**\n\nSee [Proxmox VE](../../network-services-pentesting/pentesting-web/proxmox-ve.md#root-cause-chain) for a product-specific example of authentication state confusion.\n\nIf you find a login page, test the following authentication and authorization failure modes.<sup>[[3]](#references)</sup>\n\n- Check for **comments** inside the page (scroll down and to the…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/login-bypass"
+    },
+    {
+      "id": "HT-MASS-ASSIGNMENT-CWE-915",
+      "name": "Mass Assignment (CWE-915) – Privilege Escalation via Unsafe Model Binding",
+      "category": [
+        "mass",
+        "assignment",
+        "cwe",
+        "915",
+        "privilege",
+        "escalation",
+        "unsafe",
+        "model"
+      ],
+      "description": "# Mass Assignment (CWE-915) – Privilege Escalation via Unsafe Model Binding\n\n\nMass assignment (a.k.a. insecure object binding / autobinding / over-posting) happens when an API/controller takes user-supplied JSON and directly binds it to a server-side model/entity without an explicit allow-list of fields. If privileged properties like roles, `isAdmin`, `status`, ownership fields, or backend-only p…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/mass-assignment-cwe-915.md"
+    },
+    {
+      "id": "HT-NOSQL-INJECTION",
+      "name": "NoSQL injection",
+      "category": [
+        "nosql",
+        "injection",
+        "sql injection"
+      ],
+      "description": "# NoSQL injection\n\n\n## Exploit\n\nIn PHP, a client can submit an array by changing a parameter from _`parameter=foo`_ to _`parameter[arrName]=foo`_.\n\nThese payloads inject a database **operator**:<sup>[[1]](#references)</sup><sup>[[2]](#references)</sup>\n\n```bash\nusername[$ne]=1$password[$ne]=1 #<Not Equals>\nusername[$regex]=^adm$password[$ne]=1 #Check a <regular expression>, could be used to brute…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/nosql-injection.md"
+    },
+    {
+      "id": "HT-OAUTH-TO-ACCOUNT-TAKEOVER",
+      "name": "OAuth to Account Takeover",
+      "category": [
+        "oauth",
+        "account",
+        "takeover",
+        "account takeover"
+      ],
+      "description": "# OAuth to Account Takeover\n\n\n## Basic Information <a href=\"#d4a8\" id=\"d4a8\"></a>\n\nOAuth has several versions and grant types; [oauth.net provides a concise OAuth 2.0 overview](https://oauth.net/2/) and a focused guide to the [authorization-code grant](https://oauth.net/2/grant-types/authorization-code/). This page focuses on that widely used grant, an **authorization framework that lets an appli…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/oauth-to-account-takeover.md"
+    },
+    {
+      "id": "HT-OPEN-REDIRECT",
+      "name": "Open Redirect",
+      "category": [
+        "open",
+        "redirect",
+        "open redirect"
+      ],
+      "description": "# Open Redirect\n\n\n\n## Open redirect\n\n### Redirect to localhost or arbitrary domains\n\n- If the app “allows only internal/whitelisted hosts”, try alternative host notations to hit loopback or internal ranges via the redirect target:\n  - IPv4 loopback variants: 127.0.0.1, 127.1, 2130706433 (decimal), 0x7f000001 (hex), 017700000001 (octal)\n  - IPv6 loopback variants: [::1], [0:0:0:0:0:0:0:1], [::ffff…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/open-redirect.md"
+    },
+    {
+      "id": "HT-ORM-INJECTION",
+      "name": "ORM Injection",
+      "category": [
+        "orm",
+        "injection"
+      ],
+      "description": "# ORM Injection\n\n\n## Django ORM (Python)\n\n[**This post**](https://www.elttam.com/blog/plormbing-your-django-orm/) explains how directly expanding attacker-controlled data into Django ORM filters can expose an application, for example:<sup>[[1]](#references)</sup>\n\n<pre class=\"language-python\"><code class=\"lang-python\">class ArticleView(APIView):\n    \"\"\"\n        Some basic API view that users send…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/orm-injection.md"
+    },
+    {
+      "id": "HT-PARAMETER-POLLUTION",
+      "name": "Parameter Pollution | JSON Injection",
+      "category": [
+        "parameter",
+        "pollution",
+        "json",
+        "injection"
+      ],
+      "description": "# Parameter Pollution | JSON Injection\n\n\n\n\n## HTTP Parameter Pollution (HPP) Overview\n\nHTTP Parameter Pollution (HPP) is a technique where attackers manipulate HTTP parameters to change the behavior of a web application in unintended ways. This manipulation is done by adding, modifying, or duplicating HTTP parameters. The effect of these manipulations is not directly visible to the user but can s…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/parameter-pollution.md"
+    },
+    {
+      "id": "HT-PHONE-NUMBER-INJECTIONS",
+      "name": "Phone Number Injections",
+      "category": [
+        "phone",
+        "number",
+        "injections",
+        "injection"
+      ],
+      "description": "# Phone Number Injections\n\n\nApplications often treat a phone number as a simple string even though a `tel` URI may contain semicolon-delimited parameters such as `ext`, `isub`, and `phone-context`.<sup>[[1]](#references)</sup> If an application accepts these suffixes but different components validate, store, render, or forward them inconsistently, the suffix may reach an injection sink or bypass…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/phone-number-injections.md"
+    },
+    {
+      "id": "HT-POCS-AND-POLYGLOTHS-CHEATSHEET",
+      "name": "Reflecting Techniques - PoCs and Polygloths CheatSheet",
+      "category": [
+        "reflecting",
+        "techniques",
+        "pocs",
+        "polygloths",
+        "cheatsheet"
+      ],
+      "description": "# Reflecting Techniques - PoCs and Polygloths CheatSheet\n\n\nThese PoCs and polyglots give testers a fast **summary** of vulnerabilities to check when **input is reflected in a response**. The collection draws on the linked HackTricks technique pages and established payload/testing collections.<sup>[[1]](#references)</sup><sup>[[2]](#references)</sup><sup>[[3]](#references)</sup>\n\n> [!WARNING]\n> Th…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/pocs-and-polygloths-cheatsheet"
+    },
+    {
+      "id": "HT-POSTMESSAGE-VULNERABILITIES",
+      "name": "PostMessage Vulnerabilities",
+      "category": [
+        "postmessage",
+        "vulnerabilities"
+      ],
+      "description": "# PostMessage Vulnerabilities\n\n\n## Send **PostMessage**\n\n**PostMessage** uses the following function to send a message:\n\n```bash\ntargetWindow.postMessage(message, targetOrigin, [transfer]);\n\n# postMessage to current page\nwindow.postMessage('{\"__proto__\":{\"isAdmin\":True}}', '*')\n\n# postMessage to an iframe with id \"idframe\"\n<iframe id=\"idframe\" src=\"http://victim.com/\"></iframe>\ndocument.getElemen…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/postmessage-vulnerabilities"
+    },
+    {
+      "id": "HT-PROXY-WAF-PROTECTIONS-BYPASS",
+      "name": "Proxy / WAF Protections Bypass",
+      "category": [
+        "proxy",
+        "waf",
+        "protections",
+        "bypass"
+      ],
+      "description": "# Proxy / WAF Protections Bypass\n\n\n\n## Bypass Nginx ACL Rules with Pathname Manipulation <a href=\"#heading-pathname-manipulation-bypassing-reverse-proxies-and-load-balancers-security-rules\" id=\"heading-pathname-manipulation-bypassing-reverse-proxies-and-load-balancers-security-rules\"></a>\n\nTechniques [from this research](https://rafa.hashnode.dev/exploiting-http-parsers-inconsistencies).<sup>[[1]…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/proxy-waf-protections-bypass.md"
+    },
+    {
+      "id": "HT-RACE-CONDITION",
+      "name": "Race Condition",
+      "category": [
+        "race",
+        "condition",
+        "race condition"
+      ],
+      "description": "# Race Condition\n\n\n> [!WARNING]\n> For obtaining a deep understanding of this technique check the original report in [https://portswigger.net/research/smashing-the-state-machine](https://portswigger.net/research/smashing-the-state-machine)<sup>[[1]](#references)</sup>\n\n## Enhancing Race Condition Attacks\n\nThe main hurdle in exploiting race conditions is ensuring that multiple requests reach the vu…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/race-condition.md"
+    },
+    {
+      "id": "HT-RATE-LIMIT-BYPASS",
+      "name": "Rate Limit Bypass",
+      "category": [
+        "rate",
+        "limit",
+        "bypass"
+      ],
+      "description": "# Rate Limit Bypass\n\n\n## Rate limit bypass techniques\n\n### Exploring Similar Endpoints\n\nDuring an authorized test, compare variations of the protected endpoint, such as `/api/v3/sign-up`, `/Sign-up`, `/SignUp`, `/signup`, `/api/v1/sign-up`, and `/api/sign-up`. A bypass here normally indicates that canonicalization or routing happens after the rate-limit decision.\n\n### Incorporating Blank Characte…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/rate-limit-bypass.md"
+    },
+    {
+      "id": "HT-REFERER-HEADER-AND-REFERRER-POLICY",
+      "name": "Referer Header and Referrer Policy Leakage",
+      "category": [
+        "referer",
+        "header",
+        "referrer",
+        "policy",
+        "leakage"
+      ],
+      "description": "# Referer Header and Referrer Policy Leakage\n\n\n## `Referer` Header and Referrer Policy\n\nThe HTTP `Referer` request header identifies the absolute or partial URL from which a resource was requested. Depending on the active referrer policy, it can include the referring origin, path, and query string, but not the URL fragment.<sup>[[1]](#references)</sup>\n\n### Sensitive Information Leakage\n\nSecrets…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/referer-header-and-referrer-policy.md"
+    },
+    {
+      "id": "HT-REFLECTED-FILE-DOWNLOAD",
+      "name": "Reflected File Download (RFD)",
+      "category": [
+        "reflected",
+        "file",
+        "download",
+        "rfd"
+      ],
+      "description": "# Reflected File Download (RFD)\n\n\n## What is RFD\n\nIn a **Reflected File Download** attack the victim follows a link to a **trusted domain** and the browser **downloads** the response as a file. The attacker controls part of the file **content** (reflected input) and its **name and extension** (from the URL). If the victim opens the file, for example `setup.bat`, Windows runs the reflected content…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/reflected-file-download.md"
+    },
+    {
+      "id": "HT-REGISTRATION-VULNERABILITIES",
+      "name": "Registration & Takeover Vulnerabilities",
+      "category": [
+        "registration",
+        "takeover",
+        "vulnerabilities"
+      ],
+      "description": "# Registration & Takeover Vulnerabilities\n\n\n## Registration Takeover\n\n### Duplicate Registration\n\n- Try to generate using an existing username\n- Try to register as an already existent user. Try also using equivalent characters (dots, lots of spaces and Unicode).\n- Check varying the email:\n  - uppercase\n  - +1@\n  - add some dot in the email\n  - special characters in the email name (%00, %09, %20)…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/registration-vulnerabilities.md"
+    },
+    {
+      "id": "HT-REGULAR-EXPRESSION-DENIAL-OF-SERVICE-REDOS",
+      "name": "Regular Expression Denial of Service - ReDoS",
+      "category": [
+        "regular",
+        "expression",
+        "denial",
+        "service",
+        "redos",
+        "dos"
+      ],
+      "description": "# Regular Expression Denial of Service - ReDoS\n\n\nA **Regular Expression Denial of Service (ReDoS)** occurs when attacker-controlled input drives a vulnerable regular-expression engine into excessive computation. Ambiguous nested quantifiers or overlapping alternatives can make a backtracking engine explore exponentially or polynomially many paths, consuming a worker thread or event loop for a lon…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/regular-expression-denial-of-service-redos.md"
+    },
+    {
+      "id": "HT-RESET-PASSWORD",
+      "name": "Reset/Forgotten Password Bypass",
+      "category": [
+        "reset",
+        "forgotten",
+        "password",
+        "bypass"
+      ],
+      "description": "# Reset/Forgotten Password Bypass\n\n\n## **Password Reset Token Leak Via Referrer**\n\n- The HTTP referer header may leak the password reset token if it's included in the URL. This can occur when a user clicks on a third-party website link after requesting a password reset.\n- **Impact**: Potential account takeover if a third party receives and redeems the leaked reset token.\n- **Exploitation**: To ch…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/reset-password.md"
+    },
+    {
+      "id": "HT-REVERSE-TAB-NABBING",
+      "name": "Reverse Tab Nabbing",
+      "category": [
+        "reverse",
+        "tab",
+        "nabbing"
+      ],
+      "description": "# Reverse Tab Nabbing\n\n\n## Description\n\nIf an attacker controls the destination opened in a separate top-level browsing context and that context retains an opener reference, the attacker-controlled page can navigate the original tab through `window.opener`. Current HTML gives `_blank` links implicit `noopener`, but this does **not** cover every flow that opens a new context. Relevant modern cases…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/reverse-tab-nabbing.md"
+    },
+    {
+      "id": "HT-RSQL-INJECTION",
+      "name": "RSQL Injection",
+      "category": [
+        "rsql",
+        "injection",
+        "sql injection"
+      ],
+      "description": "# RSQL Injection\n\n\n## What is RSQL?\nRSQL is a query language designed for parameterized filtering of inputs in RESTful APIs. Based on FIQL (Feed Item Query Language), originally specified by Mark Nottingham for querying Atom feeds, RSQL stands out for its simplicity and ability to express complex queries in a compact and URI-compliant way over HTTP. This makes it an excellent choice as a general…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/rsql-injection.md"
+    },
+    {
+      "id": "HT-SAML-ATTACKS",
+      "name": "SAML Attacks",
+      "category": [
+        "saml",
+        "attacks"
+      ],
+      "description": "# SAML Attacks\n\n\n## Basic Information\n\nThe first part of the referenced SAML testing methodology covers request collection, decoding, and baseline validation checks that should precede the attacks on this page.<sup>[[14]](#references)</sup>\n\n\n{{#ref}}\nsaml-basics.md\n{{#endref}}\n\n## Tool\n\n[**SAMLExtractor**](https://github.com/fadyosman/SAMLExtractor) accepts a URL or URL list and reports discover…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/saml-attacks"
+    },
+    {
+      "id": "HT-SENSITIVE-INFORMATION-EXFILTRATION",
+      "name": "Stealing Sensitive Information from a Web Page",
+      "category": [
+        "stealing",
+        "sensitive",
+        "information",
+        "page",
+        "exfiltration"
+      ],
+      "description": "# Stealing Sensitive Information from a Web Page\n\n\nIf a **web page displays sensitive information based on the current session**—such as cookies, account data, or credit card details—an attacker may try to exfiltrate it. The main techniques include:\n\n- [**CORS bypass**](cors-bypass.md): A CORS misconfiguration may allow a malicious origin to read sensitive responses through cross-origin requests.…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/sensitive-information-exfiltration.md"
+    },
+    {
+      "id": "HT-SERVER-SIDE-INCLUSION-EDGE-SIDE-INCLUSION-INJECTION",
+      "name": "Server Side Inclusion/Edge Side Inclusion Injection",
+      "category": [
+        "server",
+        "side",
+        "inclusion",
+        "edge",
+        "injection"
+      ],
+      "description": "# Server Side Inclusion/Edge Side Inclusion Injection\n\n\n## Server Side Inclusion Basic Information\n\n**(Introduction taken from** [**Apache docs**](https://httpd.apache.org/docs/current/howto/ssi.html)**)**<sup>[[1]](#references)</sup>\n\nSSI (Server Side Includes) are directives that are **placed in HTML pages, and evaluated on the server** while the pages are being served. They let you **add dynam…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/server-side-inclusion-edge-side-inclusion-injection.md"
+    },
+    {
+      "id": "HT-SERVER-SIDE-JAVASCRIPT-INJECTION",
+      "name": "Server-Side JavaScript Injection (Node.js eval, Function, vm)",
+      "category": [
+        "server",
+        "side",
+        "javascript",
+        "injection",
+        "node",
+        "eval",
+        "function"
+      ],
+      "description": "# Server-Side JavaScript Injection (Node.js eval, Function, vm)\n\n\n## What is it\n\nServer-side JavaScript injection (SSJI) happens when a Node.js application builds JavaScript code from user input and runs it. The code runs with the privileges of the server process, and no victim is needed: the attacker sends the request directly.<sup>[[1]](#references)</sup> Look for calculators, formula or rule f…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/server-side-javascript-injection.md"
+    },
+    {
+      "id": "HT-SOAP-JAX-WS-THREADLOCAL-AUTH-BYPASS",
+      "name": "SOAP/JAX-WS ThreadLocal Authentication Bypass",
+      "category": [
+        "soap",
+        "jax",
+        "threadlocal",
+        "authentication",
+        "bypass",
+        "auth"
+      ],
+      "description": "# SOAP/JAX-WS ThreadLocal Authentication Bypass\n\n\n## TL;DR\n\n- Some middleware chains store the authenticated `Subject`/`Principal` inside a static `ThreadLocal` and only refresh it when a proprietary SOAP header arrives.\n- Because WebLogic/JBoss/GlassFish recycle worker threads, dropping that header causes the last privileged `Subject` processed by the thread to be silently reused.\n- Hammer the v…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/soap-jax-ws-threadlocal-auth-bypass.md"
+    },
+    {
+      "id": "HT-SPECIAL-HTTP-HEADERS",
+      "name": "Special HTTP headers",
+      "category": [
+        "special",
+        "http",
+        "headers"
+      ],
+      "description": "# Special HTTP headers\n\n\n## Wordlists & Tools\n\n- [https://github.com/danielmiessler/SecLists/tree/master/Miscellaneous/Web/http-request-headers](https://github.com/danielmiessler/SecLists/tree/master/Miscellaneous/Web/http-request-headers)\n- [https://github.com/rfc-st/humble](https://github.com/rfc-st/humble)\n\nFor browser-side URL disclosure through the `Referer` header and `Referrer-Policy`, see…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/special-http-headers.md"
+    },
+    {
+      "id": "HT-SQL-INJECTION",
+      "name": "SQL Injection",
+      "category": [
+        "sql",
+        "injection",
+        "sql injection"
+      ],
+      "description": "# SQL Injection\n\n\n## What is SQL injection?\n\nAn **SQL injection** is a security flaw that allows attackers to **interfere with an application's database queries**. This vulnerability can enable attackers to **view**, **modify**, or **delete** data they should not access, including other users' information or any data available to the application. Such actions may permanently alter the application…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/sql-injection"
+    },
+    {
+      "id": "HT-SSRF-SERVER-SIDE-REQUEST-FORGERY",
+      "name": "SSRF (Server Side Request Forgery)",
+      "category": [
+        "ssrf",
+        "server",
+        "side",
+        "request",
+        "forgery"
+      ],
+      "description": "# SSRF (Server Side Request Forgery)\n\n\n## Basic Information\n\nA **Server-side Request Forgery (SSRF)** vulnerability occurs when an attacker manipulates a **server-side application** into making **HTTP requests** to a domain of their choice. This vulnerability exposes the server to arbitrary external requests directed by the attacker.\n\n### GeoNetwork SLD tool SSRF\n\n{{#ref}}\n../../network-services-…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/ssrf-server-side-request-forgery"
+    },
+    {
+      "id": "HT-SSTI-SERVER-SIDE-TEMPLATE-INJECTION",
+      "name": "SSTI (Server Side Template Injection)",
+      "category": [
+        "ssti",
+        "server",
+        "side",
+        "template",
+        "injection",
+        "template injection"
+      ],
+      "description": "# SSTI (Server Side Template Injection)\n\n\n## What is SSTI (Server-Side Template Injection)\n\nServer-side template injection is a vulnerability that occurs when an attacker can inject malicious code into a template that is executed on the server. This vulnerability can be found in various technologies, including Jinja.\n\nDistinguish **template source** from **template data** during code review. Pass…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/ssti-server-side-template-injection"
+    },
+    {
+      "id": "HT-TIMING-ATTACKS",
+      "name": "Timing Attacks",
+      "category": [
+        "timing",
+        "attacks"
+      ],
+      "description": "# Timing Attacks\n\n\n> [!WARNING]\n> For obtaining a deep understanding of this technique check the original report from [https://portswigger.net/research/listen-to-the-whispers-web-timing-attacks-that-actually-work](https://portswigger.net/research/listen-to-the-whispers-web-timing-attacks-that-actually-work)<sup>[[1]](#references)</sup>\n\n## Basic Information\n\nThe goal of a timing attack is to answ…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/timing-attacks.md"
+    },
+    {
+      "id": "HT-UNICODE-INJECTION",
+      "name": "Unicode Injection",
+      "category": [
+        "unicode",
+        "injection"
+      ],
+      "description": "# Unicode Injection\n\n\n## Introduction\n\nDepending on how the back-end/front-end behaves when it **receives weird Unicode characters**, an attacker might be able to **bypass protections and inject arbitrary ASCII metacharacters later**. The dangerous pattern is usually:\n\n1. Input is validated in one representation\n2. The application or database **implicitly converts / normalizes / re-encodes** it\n3…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/unicode-injection"
+    },
+    {
+      "id": "HT-UUID-INSECURITIES",
+      "name": "UUID Insecurities",
+      "category": [
+        "uuid",
+        "insecurities"
+      ],
+      "description": "# UUID Insecurities\n\n\n## Basic Information\n\nUniversally Unique Identifiers (UUIDs) are **128-bit numbers used to uniquely identify information** in computer systems. UUIDs are essential in applications where unique identifiers are necessary without central coordination. They are commonly used as database keys and can refer to various elements like documents and sessions.<sup>[[1]](#references)</s…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/uuid-insecurities.md"
+    },
+    {
+      "id": "HT-WEB-API-PENTESTING",
+      "name": "Web API Pentesting",
+      "category": [
+        "api"
+      ],
+      "description": "# Web API Pentesting\n\n\n## API Pentesting Methodology Summary\n\nPentesting APIs involves a structured approach to uncovering vulnerabilities. This guide encapsulates a comprehensive methodology, emphasizing practical techniques and tools.<sup>[[1]](#references)</sup>\n\n### **Understanding API Types**\n\n- **SOAP/XML Web Services**: WSDL describes services, operations, bindings, and endpoints and is of…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/web-api-pentesting.md"
+    },
+    {
+      "id": "HT-WEB-TOOL-WFUZZ",
+      "name": "Web Tool - WFuzz",
+      "category": [
+        "tool",
+        "wfuzz"
+      ],
+      "description": "# Web Tool - WFuzz\n\n\nA tool to FUZZ web applications anywhere.\n\n> [Wfuzz](https://github.com/xmendez/wfuzz) has been created to facilitate the task in web applications assessments and it is based on a simple concept: it replaces any reference to the FUZZ keyword by the value of a given payload.\n\n## Installation\n\nInstalled in Kali:\n\n```bash\nsudo apt install wfuzz\npip install -U wfuzz\n# Docker imag…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/web-tool-wfuzz.md"
+    },
+    {
+      "id": "HT-WEB-VULNERABILITIES-METHODOLOGY",
+      "name": "Web Vulnerabilities Methodology",
+      "category": [
+        "vulnerabilities"
+      ],
+      "description": "# Web Vulnerabilities Methodology\n\n\n\nEvery web pentest has both obvious and hidden attack surfaces. This page is a checklist for confirming that the major vulnerability classes and application components have been reviewed.\n\nFor request replay and identity-differential authorization testing, see [Burp Suite Intruder and Session Switcher](burp-suite.md#multi-session-authorization-testing-with-sess…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/web-vulnerabilities-methodology.md"
+    },
+    {
+      "id": "HT-WEBHOOK-SECURITY",
+      "name": "Webhook Security (Inbound Webhook Forgery)",
+      "category": [
+        "webhook",
+        "security",
+        "inbound",
+        "forgery"
+      ],
+      "description": "# Webhook Security (Inbound Webhook Forgery)\n\n## Inbound webhook receivers\n\nA webhook is an HTTP request that **another service** sends to the application when an event happens: a payment provider reports a successful payment, a code-hosting platform reports a push, a chat platform sends a slash command. The application exposes a public **receiver** URL such as `/webhooks/stripe` and acts on what…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/webhook-security.md"
+    },
+    {
+      "id": "HT-WEBSOCKET-ATTACKS",
+      "name": "WebSocket Attacks",
+      "category": [
+        "websocket",
+        "attacks"
+      ],
+      "description": "# WebSocket Attacks\n\n\n## What are WebSockets\n\nWebSocket connections are established through an initial **HTTP** handshake and are designed to be **long-lived**, allowing for bidirectional messaging at any time without the need for a transactional system. This makes WebSockets particularly advantageous for applications requiring **low latency or server-initiated communication**, such as live finan…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/websocket-attacks.md"
+    },
+    {
+      "id": "HT-XML-INJECTION",
+      "name": "XML Injection (Tag Injection)",
+      "category": [
+        "xml",
+        "injection",
+        "tag"
+      ],
+      "description": "# XML Injection (Tag Injection)\n\n\n## What is XML injection\n\nApplications often insert user input into an XML document that the server builds itself, such as a record in an XML store or a request to a backend service. If XML metacharacters are not encoded, the input adds markup to that document.<sup>[[1]](#references)</sup>\n\nThis is not [XXE](xxe-xee-xml-external-entity.md). Tag injection uses ord…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/xml-injection.md"
+    },
+    {
+      "id": "HT-XPATH-INJECTION",
+      "name": "XPATH injection",
+      "category": [
+        "xpath",
+        "injection"
+      ],
+      "description": "# XPATH injection\n\n\n## Basic Syntax\n\nAn attack technique known as XPath Injection is utilized to take advantage of applications that form XPath (XML Path Language) queries based on user input to query or navigate XML documents.<sup>[[2]](#references)</sup>\n\n### Nodes Described\n\nExpressions are used to select various nodes in an XML document. These expressions and their descriptions are summarized…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/xpath-injection.md"
+    },
+    {
+      "id": "HT-XS-SEARCH",
+      "name": "XS-Search/XS-Leaks",
+      "category": [
+        "search",
+        "leaks"
+      ],
+      "description": "# XS-Search/XS-Leaks\n\n\n## Basic Information\n\nXS-Search is a method used for **extracting cross-origin information** by leveraging **side channel vulnerabilities**.<sup>[[1]](#references)[[2]](#references)</sup>\n\nIf the available primitive is HTML injection in one page on the target origin and the objective is to probe another page there, see [same-site leaks (SS-Leaks)](../dangling-markup-html-sc…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/xs-search"
+    },
+    {
+      "id": "HT-XSLT-SERVER-SIDE-INJECTION-EXTENSIBLE-STYLESHEET-LANGUAGE-TRANSFORMATIONS",
+      "name": "XSLT Server-Side Injection (Extensible Stylesheet Language Transformations)",
+      "category": [
+        "xslt",
+        "server",
+        "side",
+        "injection",
+        "extensible",
+        "stylesheet",
+        "language",
+        "transformations"
+      ],
+      "description": "# XSLT Server-Side Injection (Extensible Stylesheet Language Transformations)\n\n\n## Basic Information\n\nXSLT is a technology employed for transforming XML documents into different formats. It comes in three versions: 1, 2, and 3, with version 1 being the most commonly utilized. The transformation process can be executed either on the server or within the browser.<sup>[[2]](#references)</sup>\n\nThe f…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/xslt-server-side-injection-extensible-stylesheet-language-transformations.md"
+    },
+    {
+      "id": "HT-XSS-CROSS-SITE-SCRIPTING",
+      "name": "XSS (Cross Site Scripting)",
+      "category": [
+        "xss",
+        "cross",
+        "site",
+        "scripting"
+      ],
+      "description": "# XSS (Cross Site Scripting)\n\n\n## Methodology\n\n1. Check if **any value you control** (_parameters_, _path_, _headers_?, _cookies_?) is being **reflected** in the HTML or **used** by **JS** code.\n2. **Find the context** where it's reflected/used.\n3. If **reflected**\n   1. Check **which symbols can you use** and depending on that, prepare the payload:\n      1. In **raw HTML**:\n         1. Can you c…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/tree/master/src/pentesting-web/xss-cross-site-scripting"
+    },
+    {
+      "id": "HT-XSSI-CROSS-SITE-SCRIPT-INCLUSION",
+      "name": "XSSI (Cross-Site Script Inclusion)",
+      "category": [
+        "xssi",
+        "cross",
+        "site",
+        "script",
+        "inclusion",
+        "xss"
+      ],
+      "description": "# XSSI (Cross-Site Script Inclusion)\n\n\n## Basic Information\n\n**Cross-Site Script Inclusion (XSSI)** abuses the fact that a page may load a classic script from another origin even though the **Same-Origin Policy (SOP)** prevents the page from directly reading a cross-origin response. If that script contains user-specific data and exposes it through executable JavaScript, the including page may rec…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/xssi-cross-site-script-inclusion.md"
+    },
+    {
+      "id": "HT-XXE-XEE-XML-EXTERNAL-ENTITY",
+      "name": "XXE - XEE - XML External Entity",
+      "category": [
+        "xxe",
+        "xee",
+        "xml",
+        "external",
+        "entity"
+      ],
+      "description": "# XXE - XEE - XML External Entity\n\n\n## XML Basics\n\nXML is a markup language designed for data storage and transport, featuring a flexible structure that allows for the use of descriptively named tags. It differs from HTML by not being limited to a set of predefined tags. XML's significance has declined with the rise of JSON, despite its initial role in AJAX technology.<sup>[[2]](#references)</sup…",
+      "truncated": true,
+      "url": "https://github.com/HackTricks-wiki/hacktricks/blob/master/src/pentesting-web/xxe-xee-xml-external-entity.md"
+    }
+  ]
+}

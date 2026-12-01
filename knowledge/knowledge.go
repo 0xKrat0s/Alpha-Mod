@@ -13,7 +13,7 @@ import (
 	"sync"
 )
 
-//go:embed data/attack.json data/wstg.json data/cwe.json data/pat.json data/h1.json data/kev.json
+//go:embed data/attack.json data/wstg.json data/cwe.json data/pat.json data/h1.json data/kev.json data/hacktricks.json
 var dataFS embed.FS
 
 // Entry is one taxonomy record. Descriptions are capped by the build script;
@@ -69,8 +69,11 @@ func Default() (*Pack, error) {
 // sourceFiles are the embedded pack files, in manifest order. Sources added by
 // the Alpha-Mod bounty-intel ingest: pat (PayloadsAllTheThings technique
 // playbooks), h1 (disclosed HackerOne report precedents), kev (CISA KEV
-// known-exploited CVEs with EPSS scores).
-var sourceFiles = []string{"attack", "cwe", "h1", "kev", "pat", "wstg"}
+// known-exploited CVEs with EPSS scores) and hacktricks (HackTricks
+// pentesting-web technique pages, CC BY-NC-SA — internal use with
+// attribution). The hexbrain converter writes a local source that is not
+// embedded by default; see scripts/knowledge/hexbrain_convert.py.
+var sourceFiles = []string{"attack", "cwe", "hacktricks", "h1", "kev", "pat", "wstg"}
 
 // Load parses the embedded sources. It is exported for tests and for callers
 // that want to fail before the first lookup.
