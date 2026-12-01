@@ -153,6 +153,7 @@ func TestTransparentTCPFlagOffAndIPv6BindRejected(t *testing.T) {
 }
 
 func TestTransparentTCPRelayHalfCloseAndStoreRow(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
@@ -345,6 +346,7 @@ func TestTransparentTCPMalformedOrigDstAndSelfLoopRefusedBeforeDial(t *testing.T
 }
 
 func TestTransparentTCPDeniedTargetAndGovernorRefusedBeforeDial(t *testing.T) {
+	allowProxyTestTargets(t)
 	t.Run("target_gate_refuses_before_dial", func(t *testing.T) {
 		prev := egress.CurrentProfile()
 		t.Cleanup(func() { egress.SetProfile(prev) })
@@ -461,6 +463,7 @@ func TestTransparentTCPDeniedTargetAndGovernorRefusedBeforeDial(t *testing.T) {
 }
 
 func TestTransparentTCPByteCapsTruncationBlobSpillAndConcurrency(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})

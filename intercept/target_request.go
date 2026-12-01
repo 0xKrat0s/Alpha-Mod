@@ -22,6 +22,10 @@ const (
 	TargetDenied = "TARGET_DENIED"
 	// TargetGateUnavailable: the request could not be written or read.
 	TargetGateUnavailable = "TARGET_GATE_UNAVAILABLE"
+	// TargetEgressDenied: the task egress allowlist (ARTEX_EGRESS_ALLOWLIST)
+	// does not cover the destination, or a proxy path refuses a loopback,
+	// link-local, private or metadata address.
+	TargetEgressDenied = "TARGET_EGRESS_DENIED"
 )
 
 // targetPollInterval is how often a waiter re-reads its request row. The poll

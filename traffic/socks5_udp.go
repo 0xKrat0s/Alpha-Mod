@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/egress"
+	"github.com/Autumn-27/artex/intercept"
 )
 
 var (
@@ -416,6 +417,14 @@ func (s *socks5Server) resolveAndPaceUDP4(assocCtx context.Context, targetAddr s
 	}
 	if dstAddr == nil || dstAddr.IP == nil || dstAddr.IP.To4() == nil || dstAddr.Port <= 0 {
 		return nil, errSOCKS5UDPBadDestination
+	}
+	// Proxy-path egress on the relay destination, the same refusal the CONNECT
+	// path applies: private/metadata ranges, then the task egress allowlist.
+	if err := intercept.CheckEgressPrivateTarget(resCtx, "udp4", dstAddr.String()); err != nil {
+		return nil, err
+	}
+	if err := intercept.CheckEgressAllowlist(resCtx, "udp4", targetAddr); err != nil {
+		return nil, err
 	}
 
 	// 2. Egress governor (same egress.Do path as HTTP / SOCKS5 TCP / transparent TCP).

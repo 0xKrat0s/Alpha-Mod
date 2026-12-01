@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/egress"
+	"github.com/Autumn-27/artex/intercept"
 )
 
 // Opt-in environment flags for the Linux transparent TCP inbound listener (P4.1b).
@@ -450,6 +451,17 @@ func (s *transparentServer) dialTarget(targetAddr string) (net.Conn, error) {
 	// (intercept.PinnedDialer / Interceptor.DialSOCKS5) used by HTTP and SOCKS5.
 	govCtx, govCancel := context.WithTimeout(stopCtx, s.cfg.PaceTimeout)
 	defer govCancel()
+
+	// Proxy-path egress, the same refusal the SOCKS5 CONNECT path applies:
+	// private/metadata ranges, then the task egress allowlist.
+	egressCtx, egressCancel := context.WithTimeout(stopCtx, s.cfg.DialTimeout)
+	defer egressCancel()
+	if err := intercept.CheckEgressPrivateTarget(egressCtx, "tcp", targetAddr); err != nil {
+		return nil, err
+	}
+	if err := intercept.CheckEgressAllowlist(egressCtx, "tcp", targetAddr); err != nil {
+		return nil, err
+	}
 
 	targetURL := &url.URL{Scheme: "tcp", Host: targetAddr}
 	return egress.Do(egress.Current(), govCtx, targetURL, func() (net.Conn, error) {

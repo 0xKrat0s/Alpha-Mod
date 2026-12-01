@@ -307,6 +307,7 @@ func TestSOCKS5UDPFlagOffMeansNoListenerAndRefusesAssociate(t *testing.T) {
 }
 
 func TestSOCKS5UDPAssociateRelayStoreAndControlConnClose(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})
@@ -442,6 +443,7 @@ func TestSOCKS5UDPAssociateRelayStoreAndControlConnClose(t *testing.T) {
 }
 
 func TestSOCKS5UDPPolicyPerDestinationTargetGateAndGovernor(t *testing.T) {
+	allowProxyTestTargets(t)
 	t.Run("target_gate_drops_denied_destination_without_passthrough", func(t *testing.T) {
 		prev := egress.CurrentProfile()
 		t.Cleanup(func() { egress.SetProfile(prev) })
@@ -624,6 +626,7 @@ func TestSOCKS5UDPPolicyPerDestinationTargetGateAndGovernor(t *testing.T) {
 }
 
 func TestSOCKS5UDPAssociationBoundsAndBlobSpill(t *testing.T) {
+	allowProxyTestTargets(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
 	egress.SetProfile(egress.Profile{Name: "off"})

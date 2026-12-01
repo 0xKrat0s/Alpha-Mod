@@ -10,10 +10,19 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/traffic"
 )
 
 func TestManagerSOCKS5UDPOptInAndAssetBlockRuleDropsDatagram(t *testing.T) {
+	// The relay destinations here are loopback echo servers; exempt the
+	// private ranges the proxy-path egress check refuses by default.
+	if err := intercept.SetEgressAllowlist([]string{
+		"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(intercept.ResetEgressAllowlist)
 	// 1. Both flags off: NO SOCKS5 listener and UDP disabled.
 	t.Setenv(traffic.SOCKS5EnabledEnv, "")
 	t.Setenv(traffic.SOCKS5AddrEnv, "")
