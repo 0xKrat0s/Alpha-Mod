@@ -38,6 +38,12 @@ const (
 // per run: a revive to running clears it (ApplyTaskAdmission, SetStatus).
 const EndReasonBudget = "budget"
 
+// EndReasonStopLoss is the tasks.end_reason of a run finalized by the no-result
+// stop-loss: the stop-loss judge concurred that continued work produced
+// nothing (see server/engine_stoploss.go). Cleared by the same revive path as
+// EndReasonBudget.
+const EndReasonStopLoss = "stoploss"
+
 // Ledger field limits (characters, after normalisation). Over a limit the write
 // is refused, never truncated.
 const (

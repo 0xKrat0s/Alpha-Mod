@@ -151,6 +151,18 @@ type Engine struct {
 	coordStarted sync.Map // taskID -> bool, whether the deadline coordinator has started (deduplicated across Run/reload)
 	budgets      sync.Map // taskID -> *agent.BudgetLedger, run budget meter (nil = no budget configured; see engine_budget.go)
 
+	// No-result stop-loss (tier3 3.2, see engine_stoploss.go): per-task window
+	// of consecutive no-progress worker runs, plus the once-resolved env
+	// threshold and the judge-provider resolver (wired by the server).
+	stoploss       sync.Map // taskID -> *agent.StopLossWindow
+	stoplossOnce   sync.Once
+	stoplossTurnsN int
+	stoplossJudge  func(t *Task) (llm.Provider, bool)
+	// Guard waits for the evaluation loop (defaults stopLossGuardPoll/Max;
+	// test-tunable so a pending-approval case does not sleep 5 real minutes).
+	stoplossGuardPoll time.Duration
+	stoplossGuardMax  time.Duration
+
 	// resolve returns a task's dedicated planner/worker (wired by the server as the
 	// authoritative task-router). nil,nil means this task is deliberately unavailable
 	// (for example an exhausted failover chain) — there is no global-pair fallback.
@@ -457,7 +469,9 @@ func NewEngine(m *Manager) *Engine {
 	return &Engine{m: m, debounce: 800 * time.Millisecond, bc: NewBroadcaster(),
 		execCancel: map[string]context.CancelCauseFunc{}, execCtx: map[string]context.Context{},
 		work: map[int64]*workExecution{}, steerBox: map[int64][]string{},
-		runtimes: map[string]*taskRuntime{}}
+		runtimes:          map[string]*taskRuntime{},
+		stoplossGuardPoll: stopLossGuardPoll, stoplossGuardMax: stopLossGuardMax,
+	}
 }
 
 // registerWork records the cancel for the work currently running intentID.
@@ -786,6 +800,10 @@ func (e *Engine) appendActivity(t *Task, r db.Activity) (int64, error) {
 // SetReadiness wires the global "an LLM provider is configured" predicate (read by
 // Ready() / the llm_configured indicator). Called once at startup.
 func (e *Engine) SetReadiness(fn func() bool) { e.readiness = fn }
+
+// SetStoplossJudge wires the no-result stop-loss judge provider resolver; see
+// engine_stoploss.go (also called once at startup).
+func (e *Engine) SetStoplossJudge(fn func(t *Task) (llm.Provider, bool)) { e.stoplossJudge = fn }
 
 // SetAgentResolver installs a per-task planner/worker resolver (wired by the server).
 // Called once at startup before any task loop runs, so no lock is needed on reads.
@@ -1414,7 +1432,8 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 	}
 	log.Printf("[worker %s] task %s intent #%d finished: %s (wrote back %s)", name, t.ID, intent.ID, state, wrote)
 	e.touch(t.ID)
-	t.NotifyDone(intent.ID) // results changed the graph -> wake the planner (with the just-finished intent id)
+	e.observeStopLoss(t, wrote) // no-result stop-loss: feed the window; may arm the judge
+	t.NotifyDone(intent.ID)     // results changed the graph -> wake the planner (with the just-finished intent id)
 	return true
 }
 

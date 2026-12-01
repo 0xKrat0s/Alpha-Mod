@@ -109,6 +109,25 @@ func (e *Engine) resetTimeoutRevival(taskID string) {
 	e.coordStarted.Delete(taskID)
 }
 
+// drainForSettle waits for in-flight planner/worker runs to finish (running
+// runs wrap up on their own via the clamped MaxDuration); beyond the grace
+// period it hard-cancels the task's exec ctx. Shared by settleTask (timeout /
+// budget) and the stop-loss finalize so both use the exact same drain sequence.
+func (e *Engine) drainForSettle(ctx context.Context, t *Task) {
+	hardStop := time.Now().Add(settleDrainGrace)
+	for e.inflightCount(t.ID) > 0 {
+		if time.Now().After(hardStop) {
+			log.Printf("[deadline] task %s drain timed out (%s), hard-cancelling running runs", t.ID, settleDrainGrace)
+			e.cancelExec(t.ID, agent.AbortSettleDrainTimeout)
+			_ = sleepCtx(ctx, 3*time.Second) // give the worker branches a moment to persist/classify
+			break
+		}
+		if sleepCtx(ctx, 500*time.Millisecond) {
+			return // whole engine shutting down
+		}
+	}
+}
+
 // resetSettledRun clears the settle state of a finished run (settling and the
 // budget ledger) so a revived task can plan and claim again. The next ledger
 // is seeded from llm_usage, so the spend already recorded still counts.
@@ -118,6 +137,7 @@ func (e *Engine) resetTimeoutRevival(taskID string) {
 func (e *Engine) resetSettledRun(taskID string) {
 	e.settling.Delete(taskID)
 	e.budgets.Delete(taskID)
+	e.stoploss.Delete(taskID) // a revived task starts a fresh no-progress window
 	if e.m != nil && e.m.pg != nil {
 		if n, err := strconv.ParseInt(taskID, 10, 64); err == nil {
 			if err := e.m.pg.ClearRunEndReason(n); err != nil {
@@ -236,18 +256,7 @@ func (e *Engine) settleTask(ctx context.Context, t *Task, budget bool) {
 	// ④ wait for running workers/planners to drain (running runs enter wrap-up on their own
 	// via the clamped MaxDuration); if not drained within the grace period, hard-cancel the
 	// task's exec ctx (the settling-aware branches classify it correctly).
-	hardStop := time.Now().Add(settleDrainGrace)
-	for e.inflightCount(t.ID) > 0 {
-		if time.Now().After(hardStop) {
-			log.Printf("[deadline] task %s drain timed out (%s), hard-cancelling running runs", t.ID, settleDrainGrace)
-			e.cancelExec(t.ID, agent.AbortSettleDrainTimeout)
-			_ = sleepCtx(ctx, 3*time.Second) // give the worker branches a moment to persist/classify
-			break
-		}
-		if sleepCtx(ctx, 500*time.Millisecond) {
-			return // whole engine shutting down
-		}
-	}
+	e.drainForSettle(ctx, t)
 
 	// ⑤ one final planner round (task-timeout words, final goal judgment, no new intents).
 	met := e.runFinalPlannerRound(ctx, t, budget)
