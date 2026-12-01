@@ -85,3 +85,25 @@ Note (fork deviation from upstream ARTEX): upstream keeps dynamic feeds such
 as CISA KEV out of the committed pack. This fork deliberately commits a
 capped KEV+EPSS slice because the bug-bounty workflow needs offline
 exploited-in-the-wild lookups; re-run `ingest_intel.py` to refresh it.
+
+## Operator-local deep pack (private)
+
+`scripts/knowledge/deep_intel.py` builds `knowledge/data/deep_intel.json`, an
+extended private companion to the committed pack, from three sources:
+
+- the local HexBrain db: ALL disclosed reports with full write-up bodies
+  (HB-<id>), the bypass-library passages (HB-P<sid>) and its
+  PayloadsAllTheThings payload passages (HB-T<tid>);
+- PortSwigger research articles (PS-<slug>), condensed to technique facts
+  and payload lines rather than verbatim prose;
+- bugbounty.wiki lesson pages (BBW-<class>-<aspect>), condensed to the
+  numbered technique statements.
+
+The file is PRIVATE/OPERATOR-LOCAL (gitignored, like hexbrain.json) and is
+embedded at deploy time only: the deploy script patches knowledge.go to add
+data/deep_intel.json to the go:embed list and deep_intel to sourceFiles.
+The committed loader/test must stay at the committed source count. The run is
+incremental (watermark = max report id + meta.data_at) and cached
+(scripts/knowledge/cache/deep_intel/), and it updates the deep_intel entry in
+data/sources.json at run time - that manifest change is deploy-time state too
+and is not committed.
