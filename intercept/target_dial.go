@@ -40,6 +40,12 @@ var baseDial = (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Seco
 // endpoint) dials as before, and so does every client while the gate is off.
 func PinnedDialer(toolName string, scoped bool) func(ctx context.Context, network, addr string) (net.Conn, error) {
 	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		// The task egress allowlist is checked before every branch: a client
+		// that does not use the target gate (the gate off, or no scope) still
+		// refuses a destination the allowlist does not cover.
+		if err := CheckEgressAllowlist(ctx, network, addr); err != nil {
+			return nil, err
+		}
 		scope, ok := TargetScopeFromContext(ctx)
 		switch {
 		case !ok && scoped:
@@ -216,7 +222,13 @@ func IsTargetBlocked(err error) (string, bool) {
 //     passed those rules.
 func (i *Interceptor) DialSOCKS5(ctx context.Context, network, addr string) (net.Conn, error) {
 	if i == nil {
+		if err := CheckEgressAllowlist(ctx, network, addr); err != nil {
+			return nil, err
+		}
 		return baseDial(ctx, network, addr)
+	}
+	if err := CheckEgressAllowlist(ctx, network, addr); err != nil {
+		return nil, err
 	}
 	if scope, ok := TargetScopeFromContext(ctx); ok && scope.Enabled != nil && scope.Enabled() {
 		return i.dialTarget(ctx, scope, "socks5", network, addr)
