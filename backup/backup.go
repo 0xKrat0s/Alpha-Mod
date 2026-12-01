@@ -361,6 +361,7 @@ func openArchive(path string) (*os.File, *tar.Reader, func(), error) {
 		close()
 		return nil, nil, nil, fmt.Errorf("read archive %s: not zstd: %w", path, err)
 	}
-	defer zr.Close()
+	// The decoder stays open for the caller's reads; closing the file at the
+	// end of the stream is enough.
 	return f, tar.NewReader(zr.IOReadCloser()), close, nil
 }

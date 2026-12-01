@@ -76,9 +76,6 @@ func Restore(ctx context.Context, opts RestoreOptions) (*RestoreResult, error) {
 	if opts.PgRestoreBin == "" {
 		opts.PgRestoreBin = "pg_restore"
 	}
-	if _, err := exec.LookPath(opts.PgRestoreBin); err != nil {
-		return nil, fmt.Errorf("restore: find %s: %w (install the PostgreSQL client tools, e.g. postgresql-client)", opts.PgRestoreBin, err)
-	}
 
 	// Pass 1: read the manifest and the key manifest, and capture the
 	// archived secret key for the overwrite guard below.
@@ -98,6 +95,11 @@ func Restore(ctx context.Context, opts RestoreOptions) (*RestoreResult, error) {
 		if !bytes.Equal(bytes.TrimSpace(existing), bytes.TrimSpace(secretKey)) && !opts.Force {
 			return nil, fmt.Errorf("restore: %s already holds a different secret.key; replacing it would orphan every value sealed under the current key. Pass --force to replace it", opts.KeyDir)
 		}
+	}
+
+	// Only now that the archive is known good: the restore tool itself.
+	if _, err := exec.LookPath(opts.PgRestoreBin); err != nil {
+		return nil, fmt.Errorf("restore: find %s: %w (install the PostgreSQL client tools, e.g. postgresql-client)", opts.PgRestoreBin, err)
 	}
 
 	// Pass 2: keys and data files, with archived permission bits (and
