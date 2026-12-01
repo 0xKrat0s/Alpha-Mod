@@ -30,6 +30,11 @@ var noTargetTools = toolSet(
 	"list_untested_assets", "list_companies", "report_finding", "record_fact",
 	"save_task_credential", "list_task_credentials", "ingest_bbot", "ingest_scan_output", "record_coverage",
 	"record_access", // post-exploitation P0: records a reference to a discovered handle, never dials
+	// post-exploitation P1: apply_access authorizes and audits a handle USE
+	// (session id + asset id, no destination in the input); the request that
+	// actually dials is gated by the tool that performs it. list_access reads
+	// the task's handle ledger.
+	"apply_access", "list_access",
 	// taxonomy lookup: the input is an id or a keyword, never a connection
 	"knowledge_lookup",
 	// cross-task orchestration, findings and retests (server)

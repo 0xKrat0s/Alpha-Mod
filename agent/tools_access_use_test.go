@@ -32,8 +32,7 @@ func applyRaw(t *testing.T, ts *ToolSet, sessionID, assetID int64) string {
 	t.Helper()
 	tool := ts.applyAccess()
 	raw, err := json.Marshal(map[string]any{
-		"session_id": sessionID, "asset_id": assetID,
-		"target": "https://apply.invalid/admin", "note": "test use",
+		"session_id": sessionID, "asset_id": assetID, "note": "test use",
 	})
 	if err != nil {
 		t.Fatal(err)

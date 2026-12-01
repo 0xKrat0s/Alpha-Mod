@@ -14,8 +14,9 @@ use time, fails closed, and is audited.
 
 ### The `apply_access` tool (worker)
 
-`apply_access(session_id, asset_id, target?, note?)` asks to use one recorded
-handle against one asset. The db layer (`db.UseAccessSession`) validates **at
+`apply_access(session_id, asset_id, note?)` asks to use one recorded handle
+against one asset. The tool's input names no network destination — the request
+that actually dials is declared (and gated) by whichever tool performs it. The db layer (`db.UseAccessSession`) validates **at
 use time**:
 
 1. the session exists in **this task** (task-scoped lookup — no cross-task

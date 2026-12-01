@@ -28,7 +28,6 @@ func (t *ToolSet) applyAccess() actool.CoreTool {
 		obj(map[string]any{
 			"session_id": intp("id of the recorded access session (required; from record_access/list_access)"),
 			"asset_id":   intp("id of the asset this request targets (required; must be the asset the session was recorded for, or any in-scope asset if the session was recorded without one)"),
-			"target":     str("where the request will go, e.g. the URL or host:port (optional, goes into the audit trail)"),
 			"note":       str("why you are using this handle (optional, goes into the audit trail)"),
 		}, "session_id", "asset_id"),
 		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
@@ -41,7 +40,6 @@ func (t *ToolSet) applyAccess() actool.CoreTool {
 			var a struct {
 				SessionID *int64 `json:"session_id"`
 				AssetID   *int64 `json:"asset_id"`
-				Target    string `json:"target"`
 				Note      string `json:"note"`
 			}
 			if err := json.Unmarshal(in, &a); err != nil {
@@ -58,7 +56,6 @@ func (t *ToolSet) applyAccess() actool.CoreTool {
 				SessionID: *a.SessionID,
 				AssetID:   *a.AssetID,
 				UsedBy:    t.worker,
-				Target:    a.Target,
 			})
 			if err != nil {
 				return actool.Errorf("Error: " + err.Error()), nil
