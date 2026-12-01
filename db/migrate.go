@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"embed"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io/fs"
 	"path"
@@ -214,4 +215,19 @@ func (d *DB) execEmbeddedMigration(name string) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+// LatestEmbeddedMigration reports the newest migration this binary ships:
+// the version restore verification compares against the restored database's
+// schema_migrations high watermark.
+func LatestEmbeddedMigration() (version int, name string, err error) {
+	ms, err := loadMigrations(migrationsFS())
+	if err != nil {
+		return 0, "", err
+	}
+	if len(ms) == 0 {
+		return 0, "", errors.New("no embedded migrations")
+	}
+	last := ms[len(ms)-1]
+	return last.version, last.name, nil
 }

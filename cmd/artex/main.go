@@ -97,6 +97,16 @@ func flagWasSet(name string) bool {
 }
 
 func run() int {
+	// Backup and restore are subcommands, not server modes: they only need
+	// the same DSN/data/key resolution as startup, then exit.
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "backup":
+			return runBackup(os.Args[2:])
+		case "restore":
+			return runRestore(os.Args[2:])
+		}
+	}
 	var (
 		addr    = flag.String("addr", "127.0.0.1:8787", "HTTP listen address")
 		dataDir = flag.String("data", filepath.Join(config.BaseDir(), "data"), "runtime data directory: traffic index, task files, transcripts (default: data/ next to the executable)")
