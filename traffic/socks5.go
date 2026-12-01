@@ -661,6 +661,19 @@ func (s *socks5Server) dialTarget(host string, port int, targetAddr string) (net
 		}
 	}()
 
+	// Proxy-path egress, whichever DialContext is wired (the PinnedDialer
+	// default, Interceptor.DialSOCKS5, a test dialer): refuse loopback,
+	// link-local, private and metadata destinations, then enforce the task
+	// egress allowlist, before the governor and the dial see the target.
+	egressCtx, egressCancel := context.WithTimeout(stopCtx, s.cfg.DialTimeout)
+	defer egressCancel()
+	if err := intercept.CheckEgressPrivateTarget(egressCtx, "tcp", targetAddr); err != nil {
+		return nil, mapDialErrorToSOCKS5Reply(err)
+	}
+	if err := intercept.CheckEgressAllowlist(egressCtx, "tcp", targetAddr); err != nil {
+		return nil, mapDialErrorToSOCKS5Reply(err)
+	}
+
 	// Run through the same egress governor (egress.Do) and target gate dialer
 	// (intercept.PinnedDialer / Interceptor.DialSOCKS5) the HTTP path uses.
 	govCtx, govCancel := context.WithTimeout(stopCtx, s.cfg.PaceTimeout)
