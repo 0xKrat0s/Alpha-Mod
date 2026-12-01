@@ -184,18 +184,9 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 	if !validHeaderName(method) {
 		return ReplayResult{}, replayInvalid("method %q is not a valid token", method)
 	}
-	target, err := url.Parse(strings.TrimSpace(req.URL))
+	target, err := parseReplayURL(strings.TrimSpace(req.URL))
 	if err != nil {
 		return ReplayResult{}, replayInvalid("url: %v", err)
-	}
-	if target.Scheme != "http" && target.Scheme != "https" {
-		return ReplayResult{}, replayInvalid("url must be absolute http or https")
-	}
-	if target.Host == "" || target.Hostname() == "" {
-		return ReplayResult{}, replayInvalid("url has no host")
-	}
-	if target.User != nil {
-		return ReplayResult{}, replayInvalid("url must not carry user info; send an Authorization header instead")
 	}
 	if len(req.Body) > maxReplayBody {
 		return ReplayResult{}, fmt.Errorf("%w: body is %d bytes, over the %d-byte limit", ErrReplayTooLarge, len(req.Body), maxReplayBody)
@@ -241,8 +232,8 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 			// sets URL.Host from req.Host), so the recorded URL is not the host contacted.
 			// Either way the replay would not do what the URL says; edit the URL instead.
 			host = strings.TrimSpace(h.Value)
-			if !strings.EqualFold(host, target.Host) {
-				return ReplayResult{}, replayInvalid("Host %q differs from the URL host %q; the replay would contact or record a different host than the URL says, so edit the URL instead", host, target.Host)
+			if !strings.EqualFold(host, target.origin.Host) {
+				return ReplayResult{}, replayInvalid("Host %q differs from the URL host %q; the replay would contact or record a different host than the URL says, so edit the URL instead", host, target.origin.Host)
 			}
 		case replayDropped[canonical], connectionNamed[canonical]:
 			// recomputed by net/http, or hop-by-hop
@@ -256,7 +247,7 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 		header["User-Agent"] = []string{""}
 	}
 
-	client, closeIdle, err := t.replayClient()
+	client, transport, closeIdle, err := t.replayClient()
 	if err != nil {
 		return ReplayResult{}, err
 	}
@@ -266,16 +257,27 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 	if len(req.Body) > 0 {
 		body = bytes.NewReader(req.Body)
 	}
-	httpReq, err := http.NewRequestWithContext(ctx, method, target.String(), body)
+	// NewRequest is built from the scheme://authority origin only, so the raw
+	// request-target can be put back afterwards without net/url re-encoding it.
+	httpReq, err := http.NewRequestWithContext(ctx, method, target.origin.String(), body)
 	if err != nil {
 		return ReplayResult{}, replayInvalid("%v", err)
 	}
+	httpReq.URL = target.requestURL()
 	httpReq.Header = header
 	if host != "" {
 		httpReq.Host = host
 	}
+	// A raw target net/url would normalize travels as an opaque URL. Through the
+	// recording proxy a plain-HTTP request must still carry its authority, so the
+	// opaque part becomes "//host<raw path>": the proxy-side request parser reads
+	// the authority from the leading "//" and the raw path and query reach the
+	// target untouched (RuoJi6/ARTEX #180, repeater raw request-target).
+	if target.needsOpaque && strings.EqualFold(target.origin.Scheme, "http") && transport != nil && transport.Proxy != nil {
+		httpReq.URL.Opaque = "//" + httpReq.URL.Host + target.rawPath
+	}
 
-	if !req.ApplyRules && t.replayRecorded(target.Scheme, target.Host) {
+	if !req.ApplyRules && t.replayRecorded(target.origin.Scheme, target.origin.Host) {
 		nonce, err := registerReplayNonce()
 		if err != nil {
 			return ReplayResult{}, err
@@ -288,14 +290,14 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 	resp, err := client.Do(httpReq)
 	if err != nil {
 		// errors.Is(err, context.DeadlineExceeded) stays true through *url.Error.
-		return ReplayResult{}, fmt.Errorf("replay %s %s: %w", method, target.Redacted(), err)
+		return ReplayResult{}, fmt.Errorf("replay %s %s: %w", method, target.displayURL, err)
 	}
 	defer resp.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxReplayResponse+1))
 	if err != nil {
-		return ReplayResult{}, fmt.Errorf("replay %s %s: reading response: %w", method, target.Redacted(), err)
+		return ReplayResult{}, fmt.Errorf("replay %s %s: reading response: %w", method, target.displayURL, err)
 	}
-	res := ReplayResult{Status: resp.StatusCode, Recorded: t.replayRecorded(target.Scheme, target.Host)}
+	res := ReplayResult{Status: resp.StatusCode, Recorded: t.replayRecorded(target.origin.Scheme, target.origin.Host)}
 	keys := make([]string, 0, len(resp.Header))
 	for k := range resp.Header {
 		keys = append(keys, k)
@@ -319,24 +321,24 @@ func (t *Traffic) Replay(ctx context.Context, req ReplayRequest) (ReplayResult, 
 // replayClient builds a one-shot client that goes through the local proxy and
 // trusts its CA. The system roots stay trusted too, so a passthrough host (whose
 // real certificate reaches the client) still verifies.
-func (t *Traffic) replayClient() (*http.Client, func(), error) {
+func (t *Traffic) replayClient() (*http.Client, *http.Transport, func(), error) {
 	proxyURL, err := url.Parse(t.ProxyAddr())
 	if err != nil {
-		return nil, nil, fmt.Errorf("proxy address: %w", err)
+		return nil, nil, nil, fmt.Errorf("proxy address: %w", err)
 	}
 	if proxyURL.Hostname() == "0.0.0.0" {
 		proxyURL.Host = "127.0.0.1:" + proxyURL.Port()
 	}
 	pem, err := os.ReadFile(t.CACertPath())
 	if err != nil {
-		return nil, nil, fmt.Errorf("proxy CA: %w", err)
+		return nil, nil, nil, fmt.Errorf("proxy CA: %w", err)
 	}
 	roots, err := x509.SystemCertPool()
 	if err != nil || roots == nil {
 		roots = x509.NewCertPool()
 	}
 	if !roots.AppendCertsFromPEM(pem) {
-		return nil, nil, fmt.Errorf("proxy CA: no certificate in %s", t.CACertPath())
+		return nil, nil, nil, fmt.Errorf("proxy CA: no certificate in %s", t.CACertPath())
 	}
 	transport := &http.Transport{
 		Proxy:              http.ProxyURL(proxyURL),
@@ -347,5 +349,128 @@ func (t *Traffic) replayClient() (*http.Client, func(), error) {
 		Transport:     transport,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	return client, transport.CloseIdleConnections, nil
+	return client, transport, transport.CloseIdleConnections, nil
+}
+
+// replayTargetURL is a replay URL split into the validated scheme://authority
+// origin and the raw request-target (path and query). The raw target survives
+// byte for byte on the wire; normal targets keep the parsed URL so net/http
+// handles proxies, redirects and TLS natively. Adapted from upstream
+// RuoJi6/ARTEX #180 (fix(repeater): preserve raw request-target without URL
+// normalization), which fixed the same net/url re-encoding in the Repeater's
+// /api/repeater/send.
+type replayTargetURL struct {
+	origin      *url.URL // parsed scheme://authority, host required
+	parsed      *url.URL // the whole rawURL as net/url reads it (nil if unparseable)
+	rawPath     string   // path as written, fragment dropped, "/" when empty
+	rawQuery    string   // query as written, "?" dropped
+	forceQuery  bool     // the URL ended in a bare "?"
+	needsOpaque bool     // net/url would re-encode or reject the raw path
+	displayURL  string   // the URL as the operator wrote it
+}
+
+// requestURL returns the URL the outgoing http.Request carries. A target
+// net/url can express unchanged is used as parsed; a raw one goes out as an
+// opaque URL whose Opaque part is the raw path, so EscapedPath's re-encoding
+// never runs.
+func (t *replayTargetURL) requestURL() *url.URL {
+	if !t.needsOpaque {
+		u := *t.parsed
+		return &u
+	}
+	u := *t.origin
+	u.Path = ""
+	u.RawPath = ""
+	u.RawQuery = t.rawQuery
+	u.ForceQuery = t.forceQuery
+	u.Opaque = t.rawPath
+	return &u
+}
+
+// parseReplayURL validates the scheme and authority while preserving the raw
+// request-target (path and query). Control characters are refused; userinfo is
+// refused (send an Authorization header); the scheme must be http or https and
+// the authority must carry a host. The raw path and query are never normalized:
+// characters like <, >, " and \\ stay as written, and already-encoded
+// sequences such as %2e%2e are not re-quoted.
+func parseReplayURL(rawURL string) (*replayTargetURL, error) {
+	for i := range len(rawURL) {
+		if rawURL[i] < 0x20 || rawURL[i] == 0x7f {
+			return nil, errors.New("control character in URL")
+		}
+	}
+	schemeSep := strings.Index(rawURL, "://")
+	if schemeSep <= 0 {
+		return nil, errors.New("must be absolute http or https")
+	}
+	scheme := rawURL[:schemeSep]
+	if !strings.EqualFold(scheme, "http") && !strings.EqualFold(scheme, "https") {
+		return nil, errors.New("must be absolute http or https")
+	}
+	afterScheme := rawURL[schemeSep+3:]
+	restIdx := strings.IndexAny(afterScheme, "/?#")
+	authority, rest := afterScheme, ""
+	if restIdx >= 0 {
+		authority, rest = afterScheme[:restIdx], afterScheme[restIdx:]
+	}
+	if authority == "" || strings.Contains(authority, "\\") {
+		return nil, errors.New("url has no host")
+	}
+	origin, err := url.Parse(rawURL[:schemeSep+3+len(authority)])
+	if err != nil || origin.Host == "" || origin.Hostname() == "" ||
+		(!strings.EqualFold(origin.Scheme, "http") && !strings.EqualFold(origin.Scheme, "https")) {
+		return nil, errors.New("url has no host")
+	}
+	if origin.User != nil {
+		return nil, errors.New("url must not carry user info; send an Authorization header instead")
+	}
+
+	beforeHash := rest
+	if hash := strings.IndexByte(beforeHash, '#'); hash >= 0 {
+		beforeHash = beforeHash[:hash]
+	}
+	rawPath, rawQuery := beforeHash, ""
+	hasQuery := false
+	if q := strings.IndexByte(beforeHash, '?'); q >= 0 {
+		rawPath = beforeHash[:q]
+		rawQuery = beforeHash[q+1:]
+		hasQuery = true
+	}
+	if rawPath == "" {
+		rawPath = "/"
+	}
+
+	u, parseErr := url.Parse(rawURL)
+	needsOpaque := false
+	if parseErr != nil {
+		if strings.HasPrefix(rawPath, "//") {
+			return nil, parseErr
+		}
+		needsOpaque = true
+	} else {
+		escapedPath := u.EscapedPath()
+		if escapedPath == "" {
+			escapedPath = "/"
+		}
+		if escapedPath != rawPath && !strings.HasPrefix(rawPath, "//") {
+			needsOpaque = true
+		}
+	}
+
+	displayURL := origin.String() + rawPath
+	if hasQuery {
+		displayURL += "?" + rawQuery
+	}
+	if !needsOpaque {
+		displayURL = u.String()
+	}
+	return &replayTargetURL{
+		origin:      origin,
+		parsed:      u,
+		rawPath:     rawPath,
+		rawQuery:    rawQuery,
+		forceQuery:  hasQuery && rawQuery == "",
+		needsOpaque: needsOpaque,
+		displayURL:  displayURL,
+	}, nil
 }
