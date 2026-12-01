@@ -757,6 +757,11 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// (credential/cookie/token/shell) as a typed, task-linked row. Recording
 		// only: it stores a reference, never the secret, and it enables nothing.
 		t.recordAccess(),
+		// apply_access/list_access: post-exploitation P1 — USE a recorded
+		// handle. apply_access validates at use time (not revoked, not
+		// expired, task active, asset matches, declared scope) and audits
+		// every attempt; list_access is the tiny discovery listing.
+		t.applyAccess(), t.listAccess(),
 		// Cross-work review: a worker can also reuse other works' observations to avoid
 		// duplicate work.
 		// search_all_worker_traces: no need to know an intent_id first — fish out matching
