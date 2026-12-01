@@ -1458,6 +1458,38 @@ export type TaskCredential = TaskCredentialInput & {
   updated_at: string;
 };
 
+// Access-session chain graph (task view): one node per recorded handle with
+// its derivation chain (derived_from parent, direct children), parsed expiry,
+// usage attempt counts and the linked asset's display label. Read-only — the
+// only mutation is the revoke endpoint.
+export type AccessSessionUsageCount = {
+  applied: number;
+  refused: number;
+};
+
+export type AccessSessionNode = {
+  id: number;
+  task_id: number;
+  asset_id?: number;
+  asset_label?: string;
+  kind: "credential" | "cookie" | "token" | "shell" | "session" | "other";
+  label: string;
+  derived_from: number; // parent session id, 0 = root
+  children: number[];
+  source: "agent" | "manual";
+  created_at: string;
+  updated_at: string;
+  revoked: boolean;
+  revoked_at?: string;
+  expires_at?: string;
+  expiry_unreadable?: boolean;
+  usage: AccessSessionUsageCount;
+};
+
+export type AccessSessionGraph = {
+  sessions: AccessSessionNode[];
+};
+
 
 export interface AssetInterceptRule {
   id: number;
