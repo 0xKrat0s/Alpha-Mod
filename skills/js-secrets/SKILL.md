@@ -1,6 +1,6 @@
 ---
 name: js-secrets
-description: Invoke this skill when a hunt task needs frontend JavaScript analysis for leaked secrets and hidden endpoints: crawling JS bundles, extracting API keys/tokens and unlinked API paths from JS, checking sourcemaps, or recording CSP header notes. Read-only extraction with mandatory redaction; it never uses found keys.
+description: "Invoke this skill when a hunt task needs frontend JavaScript analysis for leaked secrets and hidden endpoints: crawling JS bundles, extracting API keys/tokens and unlinked API paths from JS, checking sourcemaps, or recording CSP header notes. Read-only extraction with mandatory redaction; it never uses found keys."
 ---
 
 # JS Secrets (frontend secret and endpoint extraction)
