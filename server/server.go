@@ -829,6 +829,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/tasks/{id}/credentials", s.listTaskCredentials)
 	mux.HandleFunc("POST /api/tasks/{id}/credentials", s.addTaskCredential)
 	mux.HandleFunc("DELETE /api/tasks/{id}/credentials/{cid}", s.deleteTaskCredential)
+	// Access sessions (post-exploitation P1): the handle ledger, the per-handle
+	// usage audit and the operator's revoke switch (the next use fails closed).
+	mux.HandleFunc("GET /api/tasks/{id}/access-sessions", s.listAccessSessions)
+	mux.HandleFunc("POST /api/tasks/{id}/access-sessions/{sid}/revoke", s.revokeAccessSession)
+	mux.HandleFunc("GET /api/tasks/{id}/access-sessions/{sid}/usage", s.accessSessionUsage)
 	mux.HandleFunc("POST /api/tasks/{id}/archive", s.queueTaskArchive)
 	mux.HandleFunc("POST /api/tasks/archive/batch", s.queueTaskArchivesBatch)
 	mux.HandleFunc("POST /api/task-archives/{id}/restore", s.queueTaskArchiveRestore)
