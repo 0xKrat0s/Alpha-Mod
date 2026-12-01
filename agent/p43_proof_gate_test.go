@@ -142,7 +142,10 @@ func TestScopeExpansionClassificationPG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = d.DeleteTask(task.ID) })
+	t.Cleanup(func() {
+		_ = d.DeleteTask(task.ID)
+		_, _ = d.Exec(`DELETE FROM intercept_pending WHERE tool_name=$1 AND task_id=$2`, db.ScopeExpansionToolName, task.ID)
+	})
 
 	store := d.Exploration(task.ExplorationID)
 	tsx := NewToolSet(store, "planner")
@@ -166,16 +169,54 @@ func TestScopeExpansionClassificationPG(t *testing.T) {
 		}
 		return added[0].(map[string]any)
 	}
+	// callScopeGated asserts the hard gate: an entry that widens the declared
+	// scope is not added — it becomes a pending scope-expansion intent.
+	callScopeGated := func(kind, value, reason string) {
+		t.Helper()
+		in, _ := json.Marshal(map[string]any{"kind": kind, "value": value, "reason": reason})
+		res := callGuardTool(t, tsx.addTaskScope(), string(in))
+		if res.IsError {
+			t.Fatalf("add_task_scope(%s, %s) failed: %s", kind, value, res.Flatten())
+		}
+		var out map[string]any
+		if err := json.Unmarshal([]byte(res.Flatten()), &out); err != nil {
+			t.Fatalf("unmarshal add_task_scope: %v", err)
+		}
+		if added, _ := out["added"].([]any); len(added) != 0 {
+			t.Fatalf("widening entry %s must be gated, got added=%v", value, out)
+		}
+		if pend, _ := out["pending_scope_expansions"].([]any); len(pend) != 1 {
+			t.Fatalf("widening entry %s must record a pending intent, got %+v", value, out)
+		}
+	}
 
 	// Initial declared scope: not an expansion.
 	r1 := callScope("root_domain", "p43-scope.example.test", "operator goal target")
 	if r1["expanded"] != false {
 		t.Fatalf("initial root_domain should have expanded=false, got %+v", r1)
 	}
-	r2 := callScope("cidr", "10.43.0.0/16", "operator CIDR")
-	// Note: adding a second unrelated root CIDR after an initial root_domain IS an expansion.
-	if r2["expanded"] != true {
-		t.Fatalf("new CIDR outside root_domain should be recorded as expanded=true, got %+v", r2)
+	// A second unrelated root CIDR after an initial root_domain IS an expansion:
+	// the gate records a pending intent instead of the row; only the operator's
+	// approval rewrites the scope.
+	callScopeGated("cidr", "10.43.0.0/16", "operator CIDR")
+	pend, err := d.Assets().ListPendingScopeExpansions(task.ID)
+	if err != nil || len(pend) != 1 || pend[0].Kind != "cidr" {
+		t.Fatalf("pending expansions = %+v err=%v, want the gated CIDR", pend, err)
+	}
+	if pend[0].InterceptID == nil {
+		t.Fatalf("gated CIDR intent carries no approval request: %+v", pend[0])
+	}
+	if err := d.Assets().SettleScopeExpansionByIntercept(*pend[0].InterceptID, true, "tester"); err != nil {
+		t.Fatal(err)
+	}
+	var exp2 bool
+	var src2 string
+	if err := d.QueryRow(`SELECT expanded, source FROM task_scope WHERE task_id=$1 AND net::text='10.43.0.0/16'`,
+		task.ID).Scan(&exp2, &src2); err != nil {
+		t.Fatalf("approved CIDR must rewrite the scope: %v", err)
+	}
+	if !exp2 || src2 != "manual" {
+		t.Fatalf("approved CIDR row = expanded=%v source=%s, want true/manual", exp2, src2)
 	}
 
 	// Covered by existing root_domain / CIDR: automatic, expanded=false.
@@ -188,10 +229,15 @@ func TestScopeExpansionClassificationPG(t *testing.T) {
 		t.Fatalf("IP inside declared CIDR should have expanded=false, got %+v", r4)
 	}
 
-	// Out-of-scope expansion: allowed without approval, recorded with source, reason, and expanded=true.
-	r5 := callScope("root_domain", "external.other.test", "SSO redirect target")
-	if r5["expanded"] != true || r5["source"] != "agent" || r5["reason"] != "SSO redirect target" {
-		t.Fatalf("out-of-scope addition should record expansion metadata, got %+v", r5)
+	// Out-of-scope expansion: gated like every widening entry — a pending intent
+	// first, and only the operator's approval writes the row.
+	callScopeGated("root_domain", "external.other.test", "SSO redirect target")
+	pend2, err := d.Assets().ListPendingScopeExpansions(task.ID)
+	if err != nil || len(pend2) != 1 || pend2[0].Value != "other.test" {
+		t.Fatalf("pending expansions = %+v err=%v, want the gated root_domain other.test", pend2, err)
+	}
+	if err := d.Assets().SettleScopeExpansionByIntercept(*pend2[0].InterceptID, true, "tester"); err != nil {
+		t.Fatal(err)
 	}
 
 	rows, err := d.Assets().ListTaskScope(task.ID)
@@ -201,11 +247,11 @@ func TestScopeExpansionClassificationPG(t *testing.T) {
 	foundExpanded := false
 	for _, row := range rows {
 		if row.Domain == "other.test" {
-			foundExpanded = row.Expanded && row.Source == "agent" && row.Reason == "SSO redirect target"
+			foundExpanded = row.Expanded && row.Source == "manual" && strings.Contains(row.Reason, "SSO redirect target")
 		}
 	}
 	if !foundExpanded {
-		t.Fatalf("ListTaskScope did not persist expanded=true + source + reason for external.other.test: %+v", rows)
+		t.Fatalf("ListTaskScope did not persist the approved expansion (expanded=true, source=manual, reason naming the entry) for external.other.test: %+v", rows)
 	}
 	_ = strconv.Itoa(0)
 }

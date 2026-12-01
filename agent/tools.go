@@ -730,6 +730,31 @@ func (t *ToolSet) graphOverviewData() map[string]any {
 		out["task_credentials"] = creds
 		out["task_credentials_note"] = "test accounts for this task; use the matching entry for authenticated testing instead of registering a new account; entries with an empty password mean you must register that account first (strong unique password) and record it via save_task_credential; ALWAYS record accounts you register via save_task_credential"
 	}
+	// Scope-expansion gate (P0): discoveries outside the declared scope are
+	// queued here until the operator decides them, and nothing may use them
+	// before approval. Surfaced so the planner prioritizes getting a decision
+	// (ask the operator / point them at the interception approvals page) instead
+	// of dispatching intents that depend on blocked values.
+	if t.as != nil && t.taskID > 0 {
+		if pend, err := t.as.ListPendingScopeExpansions(t.taskID); err == nil && len(pend) > 0 {
+			const scopeExpansionCap = 10
+			items := make([]map[string]any, 0, scopeExpansionCap)
+			for i := range pend {
+				if i >= scopeExpansionCap {
+					break
+				}
+				items = append(items, map[string]any{
+					"id": pend[i].ID, "kind": pend[i].Kind, "value": pend[i].Value,
+					"reason": pend[i].Reason, "discovered_by": pend[i].DiscoveredBy,
+				})
+			}
+			out["pending_scope_expansions"] = map[string]any{
+				"items":       items,
+				"total":       len(pend),
+				"instruction": "assets discovered OUTSIDE the declared scope are queued here; they are blocked from use until the operator approves. Prioritize getting a decision (ask the operator / point them to the interception approvals page) before dispatching intents that depend on them; do not dispatch work against these values.",
+			}
+		}
+	}
 	return out
 }
 
