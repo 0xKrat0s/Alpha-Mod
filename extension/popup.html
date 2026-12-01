@@ -7,12 +7,15 @@
     h1 { font-size: 14px; margin: 0 0 10px; }
     label { display: block; margin: 8px 0 2px; color: #444; }
     input { width: 100%; box-sizing: border-box; padding: 5px; }
+    textarea { width: 100%; box-sizing: border-box; padding: 5px; font: 12px system-ui, sans-serif; }
     button { margin-top: 10px; padding: 6px 12px; cursor: pointer; }
     #start { background: #1d4ed8; color: #fff; border: 0; border-radius: 4px; }
     #stop { background: #eee; border: 1px solid #ccc; border-radius: 4px; }
     #status { margin-top: 10px; line-height: 1.5; color: #333; }
     #error { color: #b91c1c; white-space: pre-wrap; }
     .muted { color: #777; font-size: 11px; margin-top: 10px; line-height: 1.4; }
+    .chk { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #444; }
+    .chk input { width: auto; }
   </style>
 </head>
 <body>
@@ -23,7 +26,14 @@
   <label for="token">Token</label>
   <input id="token" type="password" placeholder="ARTEX JWT (localStorage artex_token)" />
 
+  <label class="chk" for="skipImages">
+    <input type="checkbox" id="skipImages" checked /> Skip image/binary bodies
+  </label>
+  <label for="disabledOrigins">Capture disabled for these origins (one per line)</label>
+  <textarea id="disabledOrigins" rows="3" placeholder="https://app.example.com"></textarea>
+
   <button id="save">Save settings</button>
+  <button id="saveToggles">Save capture settings</button>
   <button id="start">Start capture</button>
   <button id="stop">Stop</button>
   <button id="flush">Flush now</button>
@@ -34,10 +44,13 @@
   <p class="muted">
     Start on the tab you are browsing, log in and use the app normally;
     captured text requests/responses land in your local ARTEX traffic store
-    (Traffic page) as evidence. Stop when done. Binary bodies (images, fonts)
-    are skipped.
+    (Traffic page) as evidence. Stop when done. Image/binary bodies are
+    skipped unless you untick the checkbox; origins listed above are never
+    captured. If the server is down, the queue keeps the newest 200 entries,
+    drops the oldest (counted as “dropped”) and shows REC! on the badge.
   </p>
 
+  <script src="capture_toggles.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
