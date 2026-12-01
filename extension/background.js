@@ -3,15 +3,21 @@
 // Captures the network activity of one tab through the chrome.debugger API
 // (Network domain) and pushes text request/response pairs to the ARTEX
 // ingest endpoint in batches. State lives in chrome.storage.session so the
-// popup and the (short-lived) service worker share one view; the queue is
-// deliberately in-memory — a browser restart drops unsent entries, which is
-// the acceptable failure mode for a manual capture session.
+// popup and the (short-lived) MV3 service worker share one view — and the
+// worker RESUMES from it on restart: chrome can suspend this worker at any
+// time (~30 s idle); without the restore path below, every event after the
+// suspend was silently dropped while the badge still said REC. The queue is
+// persisted alongside (size-guarded) so pending batches survive suspension;
+// a browser restart still drops them, which is the acceptable failure mode
+// for a manual capture session.
+
+importScripts("capture_utils.js"); // pure helpers, no chrome.* — see capture_utils.js
 
 const FLUSH_AT = 10; // entries per batch
-// JavaScript string length, in UTF-16 code units, not bytes. The server
-// ingest cap is 256 KiB of bytes and remains the backstop.
-const MAX_BODY = 256 * 1024;
 const MAX_TRACKED = 500; // unfinished requests kept in memory
+// storage.session quota is ~10 MB; only persist the queue well under it so
+// saveState can never blow the quota for a large capture session.
+const MAX_PERSISTED_QUEUE_CHARS = 4 * 1024 * 1024;
 const SKIP_MIME = ["image/", "font/", "audio/", "video/", "application/octet-stream"];
 
 let session = {
@@ -24,15 +30,53 @@ let session = {
   lastError: "",
 };
 
+// Resolved once at worker startup; event handlers await it so events that
+// wake the worker are never processed against a stale default state.
+const restored = restoreState();
+
+async function restoreState() {
+  try {
+    const st = await chrome.storage.session.get([
+      "capturing", "tabId", "ingested", "failed", "lastError", "queue",
+    ]);
+    if (!st.capturing || st.tabId == null) return;
+    // Verify the debugger is still attached (the tab may be gone after the
+    // worker was suspended). Network.enable on a dead target throws.
+    await chrome.debugger.sendCommand({ tabId: st.tabId }, "Network.enable", {});
+    session.capturing = true;
+    session.tabId = st.tabId;
+    session.ingested = st.ingested || 0;
+    session.failed = st.failed || 0;
+    session.lastError = st.lastError || "";
+    session.queue = Array.isArray(st.queue) ? st.queue : [];
+    chrome.action.setBadgeText({ text: "REC" });
+    chrome.action.setBadgeBackgroundColor({ color: "#c2410c" });
+  } catch (e) {
+    // capture cannot resume: clear the stale state instead of ignoring events
+    session.capturing = false;
+    session.tabId = null;
+    session.lastError = `capture did not resume after worker restart: ${e.message}`;
+    chrome.action.setBadgeText({ text: "" });
+    await chrome.storage.session.remove(["capturing", "tabId", "queue"]);
+    await saveState();
+  }
+}
+
 async function saveState() {
-  await chrome.storage.session.set({
+  const data = {
     capturing: session.capturing,
     tabId: session.tabId,
     ingested: session.ingested,
     failed: session.failed,
     lastError: session.lastError,
     queued: session.queue.length,
-  });
+  };
+  // Persist pending exchanges so a suspended worker resumes delivery; skip
+  // when the queue is too large for storage.session (it stays in memory then).
+  if (JSON.stringify(session.queue).length <= MAX_PERSISTED_QUEUE_CHARS) {
+    data.queue = session.queue;
+  }
+  await chrome.storage.session.set(data);
 }
 
 async function getConfig() {
@@ -55,10 +99,10 @@ async function start() {
   if (tabId == null) return { ok: false, error: "No active tab." };
   try {
     await chrome.debugger.attach({ tabId }, "1.3");
+    await chrome.debugger.sendCommand({ tabId }, "Network.enable", {});
   } catch (e) {
     return { ok: false, error: `attach failed: ${e.message}` };
   }
-  await chrome.debugger.sendCommand({ tabId }, "Network.enable", {});
   session = { ...session, capturing: true, tabId, queue: [], requests: new Map(), ingested: 0, failed: 0, lastError: "" };
   chrome.action.setBadgeText({ text: "REC" });
   chrome.action.setBadgeBackgroundColor({ color: "#c2410c" });
@@ -67,6 +111,7 @@ async function start() {
 }
 
 async function stop() {
+  await restored;
   if (session.capturing && session.tabId != null) {
     await flush();
     try {
@@ -88,27 +133,11 @@ function skipBody(mimeType) {
   return SKIP_MIME.some((p) => mt.startsWith(p));
 }
 
-function truncate(s) {
-  if (s.length <= MAX_BODY) return s;
-  return s.slice(0, MAX_BODY) + "\n... [truncated by extension]";
-}
-
 async function queueExchange(info, response) {
-  const respHeaders = {};
-  // CDP hands back response.headers as a plain object (dict), not an array of
-  // {name,value} records; iterating it with for...of throws "object is not
-  // iterable" and no exchange is ever queued. Accept both shapes.
-  const rawHeaders = response.headers || {};
-  if (Array.isArray(rawHeaders)) {
-    for (const h of rawHeaders) {
-      if (h && h.name != null) respHeaders[String(h.name).toLowerCase()] = h.value;
-    }
-  } else {
-    for (const [k, v] of Object.entries(rawHeaders)) respHeaders[String(k).toLowerCase()] = v;
-  }
+  const respHeaders = normalizeHeaders(response.headers);
   const mime = respHeaders["content-type"] || "";
 
-  let reqBody = info.postData || "";
+  const reqBody = truncateBody(info.postData || "");
   let respBody = "";
   if (!skipBody(mime)) {
     try {
@@ -117,8 +146,14 @@ async function queueExchange(info, response) {
         "Network.getResponseBody",
         { requestId: info.requestId }
       );
-      if (body && !body.base64Encoded) {
-        respBody = truncate(body.body || "");
+      if (body) {
+        // CDP marks a body base64Encoded when it is not UTF-8-decodable —
+        // that includes UTF-16 documents; decode instead of dropping.
+        if (body.base64Encoded) {
+          respBody = truncateBody(decodeBodyBytes(base64ToBytes(body.body || ""), mime).text);
+        } else {
+          respBody = truncateBody(body.body || "");
+        }
       }
     } catch (_) {
       // body already discarded by the browser; capture the pair without bodies
@@ -152,7 +187,18 @@ async function flush() {
       headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ exchanges: batch }),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    if (!res.ok) {
+      // 400/401/403 reject this batch forever: retrying only wedges the
+      // queue behind it. Drop the batch, keep capturing, say so loudly.
+      if (!isRetryableStatus(res.status)) {
+        session.failed += batch.length;
+        session.lastError =
+          `HTTP ${res.status}: batch rejected by the server (${batch.length} entries dropped) — check the token`;
+        await saveState();
+        return;
+      }
+      throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    }
     const out = await res.json();
     session.ingested += out.ingested || 0;
     session.failed += out.failed || 0;
@@ -166,10 +212,11 @@ async function flush() {
   await saveState();
 }
 
-chrome.debugger.onEvent.addListener((source, method, params) => {
+chrome.debugger.onEvent.addListener(async (source, method, params) => {
+  await restored;
   if (!session.capturing || !source.tabId || source.tabId !== session.tabId) return;
   if (method === "Network.requestWillBeSent") {
-    const postData = truncate(params.request.postData || "");
+    const postData = truncateBody(params.request.postData || "");
     if (!session.requests.has(params.requestId) && session.requests.size >= MAX_TRACKED) {
       const oldest = session.requests.keys().next().value;
       session.requests.delete(oldest);
@@ -231,6 +278,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         sendResponse(await stop());
         return;
       case "flushNow":
+        await restored;
         await flush();
         sendResponse(await stateSnapshot());
         return;
