@@ -122,7 +122,7 @@ func TestSeedInitialGoalOperatorScopeExactHostAndGuardrails(t *testing.T) {
 	// 4. Task-level block rules (domain and URL) refuse the grant before insert.
 	taskBlocked, err := d.CreateTaskWithOptions("blocked goal", "goal", TaskCreateOptions{
 		InterceptRules: []TaskInterceptRuleInput{
-			{Enabled: true, Action: "block", Kind: "domain_suffix", Pattern: "blocked.example"},
+			{Enabled: true, Action: "block", Kind: "fuzzy_domain", Pattern: "blocked.example"},
 			{Enabled: true, Action: "block", Kind: "exact_url", Pattern: "https://admin.allowed.example/secret"},
 			{Enabled: true, Action: "block", Kind: "cidr", Pattern: "198.51.100.0/24"},
 		},
