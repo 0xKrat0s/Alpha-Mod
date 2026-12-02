@@ -351,6 +351,9 @@ func ValidInterceptDomain(s string) (string, error) {
 	if strings.Trim(labels[len(labels)-1], "0123456789") == "" {
 		return "", fmt.Errorf("looks like an IP address (use exact_ip or cidr)")
 	}
+	if strings.ContainsAny(d, "*/:") {
+		return "", fmt.Errorf("contains a URL or wildcard character (*, / or :)")
+	}
 	if !mapped {
 		for _, r := range d {
 			if r > unicode.MaxASCII {
@@ -408,6 +411,12 @@ func ValidFuzzyDomainPattern(s string) (string, error) {
 	d := CanonicalInterceptDomain(t)
 	if d == "" {
 		return "", fmt.Errorf("empty domain")
+	}
+	// Canonicalisation maps the ideographic and fullwidth dots to ".", so a
+	// fullwidth "。。" only becomes a doubled dot here. Check the canonical
+	// form too, or such a pattern is stored as "a..example.com".
+	if strings.Contains(d, "..") {
+		return "", fmt.Errorf("has an empty label (doubled dot)")
 	}
 	return d, nil
 }
