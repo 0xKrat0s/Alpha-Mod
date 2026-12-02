@@ -8,6 +8,7 @@ import type { ChatMention } from "@/lib/chat-mentions";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
+  AccessSessionGraph,
   ActiveFindingRetest,
   Activity,
   Agent,
@@ -339,6 +340,12 @@ export const api = {
   addTaskCredential: (id: string, input: TaskCredentialInput) =>
     post<TaskCredential>(`/tasks/${id}/credentials`, input),
   deleteTaskCredential: (id: string, cid: number) => del(`/tasks/${id}/credentials/${cid}`),
+  taskAccessSessionGraph: (id: string) =>
+    get<AccessSessionGraph>(`/tasks/${id}/access-sessions/graph`).then((r) => ({
+      sessions: arr(r.sessions),
+    })),
+  revokeAccessSession: (id: string, sid: number) =>
+    post<{ id: number; revoked: boolean }>(`/tasks/${id}/access-sessions/${sid}/revoke`),
   renameTaskCategory: (id: number, name: string) => patch<TaskCategory>(`/task-categories/${id}`, { name }),
   deleteTaskCategory: (id: number) => del<{ deleted: number }>(`/task-categories/${id}`),
   updateTaskCategory: (taskId: string, categoryId?: number) =>
