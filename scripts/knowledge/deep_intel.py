@@ -86,8 +86,8 @@ PS_SITEMAP_URL = "https://portswigger.net/sitemap.xml"
 PS_BASE = "https://portswigger.net"
 BBW_BASE = "https://bugbounty.wiki"
 BBW_LESSONS = BBW_BASE + "/lessons"
-# aspects under /lessons/<class>/ that carry the technique facts
-BBW_ASPECTS = ("bypass", "root_cause", "fix", "evolution", "try", "where")
+# aspects under /lessons/<class|technique>/<...> that carry the technique facts
+BBW_ASPECTS = ("bypass", "root_cause", "fix", "evolution", "try", "where", "tip")
 WEB_TTL_HOURS = 24 * 30  # slow-moving research; caches keep re-runs cheap
 
 UA = "alpha-mod-deep-intel/1 (operator-local knowledge ingest)"
@@ -421,15 +421,19 @@ def build_ps_entries(offline: bool, seen: set[str]) -> tuple[list[dict], int]:
 # ------------------------------------------------------------- web: bugbounty.wiki
 
 def bbw_enumerate(offline: bool) -> list[tuple[str, str]]:
-    """(slug, url) for /lessons/<class>/<aspect> pages."""
+    """(slug, url) for /lessons/<class>/<aspect> and
+    /lessons/technique/<name>/<aspect> pages."""
     page = web_fetch(BBW_LESSONS, "deep_intel/bbw/lessons.html", offline)
     if not page:
         return []
     classes = sorted(set(re.findall(r'href="(/lessons/[a-z0-9-]+)"', page)))
+    techniques = sorted(set(re.findall(r'href="(/lessons/technique/[a-z0-9-]+)"', page)))
     out = []
-    for cls in classes:
+    for base in classes + techniques:
+        name = base.strip("/").split("/")[-1]
+        prefix = "technique-" if base.startswith("/lessons/technique/") else ""
         for aspect in BBW_ASPECTS:
-            out.append((cls.strip("/").split("/")[-1] + "-" + aspect, BBW_BASE + cls + "/" + aspect))
+            out.append((prefix + name + "-" + aspect, BBW_BASE + base + "/" + aspect))
     return out
 
 
