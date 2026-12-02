@@ -69,3 +69,7 @@ benchmark-results/
 
 # knowledge ingest working cache
 scripts/knowledge/cache/
+
+# operator-local deep intel pack (private, regenerated at deploy time; never committed)
+knowledge/data/hexbrain.json
+knowledge/data/deep_intel.json
