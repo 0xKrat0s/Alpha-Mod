@@ -39,6 +39,10 @@ var noTargetTools = toolSet(
 	// (session id + asset id, no destination in the input) — it validates
 	// guardrails and audits, but attaches nothing and dials nothing.
 	"test_access",
+	// tempmail: the disposable-mailbox tools dial the mail.tm API (a fixed
+	// service, never the target); the OTP/link extraction rides in their
+	// output, so a message body naming the target must not declare one.
+	"tempmail_create", "tempmail_inbox", "tempmail_read",
 	// taxonomy lookup: the input is an id or a keyword, never a connection
 	"knowledge_lookup",
 	// cross-task orchestration, findings and retests (server)
