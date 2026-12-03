@@ -104,3 +104,23 @@ A clean flow is part of the deliverable: report `ATTEMPT_LIMIT_PRESENT`,
 single-use codes enforced, generic errors, server token binding — each with
 its baseline/probe pair. State: flows not tested (e.g. TOTP seeds), probe caps
 used, accounts used (from `list_task_credentials`/`save_task_credential`).
+
+## H. Account creation with disposable mail (`tempmail_*`)
+
+Recipe — every request through the recording proxy, so the signup is a trace:
+
+```
+tempmail_create                     → address (one mailbox per task; password never shown)
+save_task_credential                → domain=target, username=<address>,
+                                      password=<strong unique target password>   ← before the signup
+register on the target              → POST /signup {email: <address>, ...}        (baseline capture)
+tempmail_inbox {wait_seconds: 90}   → messages[] with otp_codes[] / verification_links[]
+tempmail_read {id}                  → capped full body, only if candidates are ambiguous
+verify-code / consume               → submit the code or follow the link (captured)
+```
+
+- `otp_codes` are **candidates** (standalone 4–8 digit runs on a line mentioning code/otp/verify/confirm, or on the ≤24-char line right after one); `verification_links` are URLs containing verify|confirm|activate|reset|token. The recorded flow decides, not the regex.
+- mail.tm is rate-limited (~8 req/s): one inbox call with `wait_seconds` (≤ 120, polls every 5 s) — never a fast `tempmail_inbox` loop.
+- Disposable domains are detectable; a target that refuses the address is a defense — fall back to a task-provided account, note it as not-tested-by-signup.
+- With `ARTEX_EGRESS_ALLOWLIST` set, add `mail.tm` and `api.mail.tm` or the tools fail (fail-closed is correct).
+- The mailbox is in-memory per task and does not survive a worker restart: `save_task_credential` the address **before** the signup request.
