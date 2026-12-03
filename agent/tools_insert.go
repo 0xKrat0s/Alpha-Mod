@@ -767,6 +767,12 @@ func (t *ToolSet) WorkerTools() []actool.CoreTool {
 		// without attaching anything and without recording a session; audited
 		// like a use, scope gate still absolute.
 		t.testAccess(),
+		// tempmail: disposable mailboxes for autonomous account-creation
+		// flows (register with a throwaway address, receive the verification
+		// mail, extract OTP codes / verification links). They dial the mail.tm
+		// API, never the target, and keep the mailbox password out of every
+		// output.
+
 		// Cross-work review: a worker can also reuse other works' observations to avoid
 		// duplicate work.
 		// search_all_worker_traces: no need to know an intent_id first — fish out matching
