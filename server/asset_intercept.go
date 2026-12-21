@@ -139,7 +139,19 @@ func validateAssetInterceptRuleReq(req *assetInterceptRuleReq) error {
 		return fmt.Errorf("pattern cannot be empty")
 	}
 	switch req.Kind {
-	case "exact_domain", "exact_url", "fuzzy_domain", "fuzzy_ip", "fuzzy_url":
+	case "exact_domain":
+		d, err := db.ValidInterceptDomain(req.Pattern)
+		if err != nil {
+			return fmt.Errorf("exact_domain is not a valid domain: %q %v", req.Pattern, err)
+		}
+		req.Pattern = d
+	case "fuzzy_domain":
+		d, err := db.ValidFuzzyDomainPattern(req.Pattern)
+		if err != nil {
+			return fmt.Errorf("fuzzy_domain is not a valid domain: %q %v", req.Pattern, err)
+		}
+		req.Pattern = d
+	case "exact_url", "fuzzy_ip", "fuzzy_url":
 		// free-form, no format check
 	case "exact_ip":
 		if net.ParseIP(req.Pattern) == nil {
